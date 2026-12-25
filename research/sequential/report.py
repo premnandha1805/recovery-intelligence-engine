@@ -58,12 +58,39 @@ def audit(df, seed, config):
     df["changed"] = df.lookup * (df.before != df.executed)
     df["net"] = df.credit - df.lookup_fee - df.action_cost
     require((df.profile != "unknown") == (groups["lookup"].cumsum() > 0), "Read boundary")
+    require(df.profile.isin(["unknown", "unavailable", "high", "low", "none"]), "Unknown profile")
+    require((df.lookup == 1) | (groups["profile"].shift(fill_value="unknown") == df.profile),
+            "Cached answer changed")
+    require((df.lookup == 0) | (df.executed != "STOP"), "Read after stop")
+    require(df.lag_days == df.run.map({k:v.get("lag_days", 0) for k,v in scenarios.items()}),
+            "Snapshot mismatch")
+    require((df.profile != "unavailable") | (df.run.map(
+        {k:v["outage"] for k,v in scenarios.items()}) > 0), "Unexpected outage")
     totals = groups[METRICS].sum()
     require(totals.lookup.le(1) & totals.paid.le(1), "Repeated credit or lookup")
     require(len(totals) == config["customers"]*len(POLICIES)*len(scenarios), "Missing arm")
     require(df.customer.nunique() == config["customers"], "Wrong customer count")
     require(totals.net.sum() == df.net.sum(), "Unreconciled net")
     return totals
+
+
+def discordance(totals):
+    """Exploratory paired counts distinguish offsetting wins from identical credits."""
+    left = totals.xs("eligible", level="policy")
+    right = totals.xs("unrestricted", level="policy").reindex(left.index)
+    pairs = pd.DataFrame({
+        "both_read": (left.lookup == 1) & (right.lookup == 1),
+        "eligible_alone_read": left.lookup > right.lookup,
+        "unrestricted_alone_read": left.lookup < right.lookup,
+        "neither_read": (left.lookup == 0) & (right.lookup == 0),
+        "eligible_alone_paid": left.paid > right.paid,
+        "unrestricted_alone_paid": left.paid < right.paid,
+        "different_action_spend": left.action_cost != right.action_cost,
+        "higher_net": left.net > right.net,
+        "lower_net": left.net < right.net,
+        "same_net": left.net == right.net,
+    })
+    return pairs.groupby(level="run").sum()
 
 
 def contrasts(totals, config):
@@ -122,6 +149,7 @@ def report(folder, out):
     summary = result.groupby(["run","policy"])[METRICS].mean()
     summary["invoices"] = result.groupby(["run","policy"]).size()
     summary.to_csv(out / "policies.csv")
+    discordance(result).to_csv(out / "discordance.csv")
     intervals = contrasts(result, config)
     intervals.to_csv(out / "intervals.csv", index=False)
     print(pred.xs("pooled", level="action"))

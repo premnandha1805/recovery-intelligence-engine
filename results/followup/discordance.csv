@@ -1,0 +1,9 @@
+run,both_read,eligible_alone_read,unrestricted_alone_read,neither_read,eligible_alone_paid,unrestricted_alone_paid,different_action_spend,higher_net,lower_net,same_net
+drift,5411,0,57,3532,0,0,0,57,0,8943
+expensive,3991,0,31,4978,0,0,0,31,0,8969
+free,5574,0,13,3413,0,0,0,0,0,9000
+no_contact,121,17,5189,3673,0,0,3,5186,20,3794
+outage,5306,0,57,3637,0,0,0,57,0,8943
+stale,5306,0,57,3637,0,0,0,57,0,8943
+standard,5306,0,57,3637,0,0,0,57,0,8943
+two_contacts,5360,0,0,3640,0,0,0,0,0,9000
