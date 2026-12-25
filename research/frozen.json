@@ -1,0 +1,52 @@
+{
+  "customers": 1000,
+  "seeds": {
+    "train": [
+      1101,
+      1102,
+      1103
+    ],
+    "dev": [
+      1201,
+      1202
+    ],
+    "test": [
+      1301,
+      1302,
+      1303
+    ]
+  },
+  "thresholds": [
+    0,
+    2,
+    5,
+    10,
+    20,
+    50,
+    100,
+    200
+  ],
+  "primary": {
+    "cap": 1,
+    "fee": 2,
+    "outage": 0
+  },
+  "contrast": [
+    "proposed",
+    "uncertainty"
+  ],
+  "caps": [
+    0,
+    1,
+    2
+  ],
+  "fees": [
+    0,
+    2,
+    10
+  ],
+  "outage": 0.2,
+  "bootstrap_seed": 241206,
+  "threshold": 0,
+  "model_sha256": "df663ae422c4b3ec78219bbb17f319abb8426b8989c9c0f1f282a61611cb3238"
+}
