@@ -21,19 +21,17 @@ from typing import Any, Mapping
 
 from models.schemas import Action
 
-# ── Explicit Named Constants ────────────────────────────────────────────────
-MAX_RETRIES_PER_BILLING_CYCLE: int = 3
-MAX_INTERVENTIONS_PER_WINDOW: int = 2
-INTERVENTION_WINDOW_DAYS: int = 7
-MAX_LIFETIME_ESCALATIONS: int = 1
-MAX_CONSECUTIVE_FAILURES: int = 3
+from policy.limits import (
+    INTERVENTION_WINDOW_DAYS,
+    MAX_CONSECUTIVE_FAILURES,
+    MAX_INTERVENTIONS_PER_WINDOW,
+    MAX_RETRIES_PER_BILLING_CYCLE,
+    RETRY_ACTIONS,
+)
 
-# Actions classified as active interventions (consuming customer goodwill or cost)
-INTERVENTION_ACTIONS: set[Action] = {
-    Action.RETRY,
-    Action.RETRY_NUDGE,
-    Action.ESCALATE,
-}
+MAX_LIFETIME_ESCALATIONS: int = 1
+
+INTERVENTION_ACTIONS: set[Action] = {*RETRY_ACTIONS, Action.ESCALATE}
 
 # Terminal or recovered payment status strings representing a resolved state
 RECOVERED_STATUSES: set[str] = {
@@ -237,13 +235,13 @@ def apply_guardrails(
     # -------------------------------------------------------------------------
     # RULE 4 — Max Retries Per Billing Cycle
     # -------------------------------------------------------------------------
-    if action == Action.RETRY and retry_count >= MAX_RETRIES_PER_BILLING_CYCLE:
+    if action in RETRY_ACTIONS and retry_count >= MAX_RETRIES_PER_BILLING_CYCLE:
         return GuardrailResult(
             final_action=Action.WAIT,
             overridden=True,
             reason=(
                 f"Maximum retries per billing cycle reached ({retry_count} >= {MAX_RETRIES_PER_BILLING_CYCLE}). "
-                f"Overriding Action.RETRY to Action.WAIT."
+                f"Overriding {action.value} to Action.WAIT."
             ),
         )
 

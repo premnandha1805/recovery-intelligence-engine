@@ -145,3 +145,15 @@ def test_multiple_violations_precedence_order():
     # Rule 1 must win over Rule 2 and Rule 3
     assert result.overridden is True
     assert "state transition" in result.reason.lower()
+
+
+@pytest.mark.parametrize("action", [Action.RETRY, Action.RETRY_NUDGE])
+@pytest.mark.parametrize("used", [2, 3])
+def test_retry_bearing_actions_at_boundary(action, used):
+    context = {"status": "failed", "retry_count_current_cycle": used,
+               "consecutive_failed_cycles": 0, "interventions_last_7_days": 0}
+    result = apply_guardrails(action, context)
+    assert result.final_action == (Action.WAIT if used == 3 else action)
+    assert result.overridden == (used == 3)
+    if used == 3:
+        assert "retries" in result.reason.lower()

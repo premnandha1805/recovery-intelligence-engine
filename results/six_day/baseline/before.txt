@@ -1,0 +1,22 @@
+...........F                                                             [100%]
+=================================== FAILURES ===================================
+____________ test_retry_bearing_actions_at_boundary[3-RETRY_NUDGE] _____________
+
+action = <Action.RETRY_NUDGE: 'RETRY_NUDGE'>, used = 3
+
+    @pytest.mark.parametrize("action", [Action.RETRY, Action.RETRY_NUDGE])
+    @pytest.mark.parametrize("used", [2, 3])
+    def test_retry_bearing_actions_at_boundary(action, used):
+        context = {"status": "failed", "retry_count_current_cycle": used,
+                   "consecutive_failed_cycles": 0, "interventions_last_7_days": 0}
+        result = apply_guardrails(action, context)
+>       assert result.final_action == (Action.WAIT if used == 3 else action)
+E       AssertionError: assert <Action.RETRY...'RETRY_NUDGE'> == <Action.WAIT: 'WAIT'>
+E         
+E         - WAIT
+E         + RETRY_NUDGE
+
+decision_engine/test_guardrails.py:156: AssertionError
+=========================== short test summary info ============================
+FAILED decision_engine/test_guardrails.py::test_retry_bearing_actions_at_boundary[3-RETRY_NUDGE]
+1 failed, 11 passed in 3.46s

@@ -61,3 +61,9 @@ decision_engine/*.db
 
 .env.prod
 .env.local
+
+# Local six-day study artifacts. Publish only small, reviewed summaries.
+results/six_day/baseline/*.csv
+results/six_day/models/
+results/six_day/dev/
+results/six_day/test/*.gz
