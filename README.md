@@ -2,6 +2,8 @@
 
 AI-assisted, causal-uplift recovery decision engine for recurring/subscription payment failures.
 
+See the [six-day synthetic study](research/README.md) for the offline invoice simulator, frozen comparison and [paper draft](results/six_day/paper.md).
+
 ---
 
 ## 1. Problem & Core Objective

@@ -1,0 +1,522 @@
+{
+  "cap0_fee0": {
+    "always_retry": {
+      "invoices": 3000,
+      "steps": 5220,
+      "blocked": 0,
+      "violations": 0,
+      "total_net": 4935483.0
+    },
+    "simple": {
+      "invoices": 3000,
+      "steps": 5220,
+      "blocked": 0,
+      "violations": 0,
+      "total_net": 4935483.0
+    },
+    "never": {
+      "invoices": 3000,
+      "steps": 5236,
+      "blocked": 0,
+      "violations": 0,
+      "total_net": 4930373.0
+    },
+    "always": {
+      "invoices": 3000,
+      "steps": 5251,
+      "blocked": 0,
+      "violations": 0,
+      "total_net": 4926382.0
+    },
+    "uncertainty": {
+      "invoices": 3000,
+      "steps": 5236,
+      "blocked": 0,
+      "violations": 0,
+      "total_net": 4930373.0
+    },
+    "unrestricted": {
+      "invoices": 3000,
+      "steps": 5249,
+      "blocked": 0,
+      "violations": 0,
+      "total_net": 4924368.0
+    },
+    "proposed": {
+      "invoices": 3000,
+      "steps": 5251,
+      "blocked": 0,
+      "violations": 0,
+      "total_net": 4926382.0
+    },
+    "sha256": "35b79d6d4bfc0419ef019b759cb3606fb07401f21f3c4a05395e78f40ec193a9"
+  },
+  "cap0_fee2": {
+    "always_retry": {
+      "invoices": 3000,
+      "steps": 5220,
+      "blocked": 0,
+      "violations": 0,
+      "total_net": 4935483.0
+    },
+    "simple": {
+      "invoices": 3000,
+      "steps": 5220,
+      "blocked": 0,
+      "violations": 0,
+      "total_net": 4935483.0
+    },
+    "never": {
+      "invoices": 3000,
+      "steps": 5236,
+      "blocked": 0,
+      "violations": 0,
+      "total_net": 4930373.0
+    },
+    "always": {
+      "invoices": 3000,
+      "steps": 5251,
+      "blocked": 0,
+      "violations": 0,
+      "total_net": 4920808.0
+    },
+    "uncertainty": {
+      "invoices": 3000,
+      "steps": 5236,
+      "blocked": 0,
+      "violations": 0,
+      "total_net": 4930373.0
+    },
+    "unrestricted": {
+      "invoices": 3000,
+      "steps": 5245,
+      "blocked": 0,
+      "violations": 0,
+      "total_net": 4923000.0
+    },
+    "proposed": {
+      "invoices": 3000,
+      "steps": 5242,
+      "blocked": 0,
+      "violations": 0,
+      "total_net": 4927885.0
+    },
+    "sha256": "9b4d4ca42e34945b358afcf467652aa288b1dfbdabdf930b27d50a360bf5087f"
+  },
+  "cap0_fee10": {
+    "always_retry": {
+      "invoices": 3000,
+      "steps": 5220,
+      "blocked": 0,
+      "violations": 0,
+      "total_net": 4935483.0
+    },
+    "simple": {
+      "invoices": 3000,
+      "steps": 5220,
+      "blocked": 0,
+      "violations": 0,
+      "total_net": 4935483.0
+    },
+    "never": {
+      "invoices": 3000,
+      "steps": 5236,
+      "blocked": 0,
+      "violations": 0,
+      "total_net": 4930373.0
+    },
+    "always": {
+      "invoices": 3000,
+      "steps": 5251,
+      "blocked": 0,
+      "violations": 0,
+      "total_net": 4898512.0
+    },
+    "uncertainty": {
+      "invoices": 3000,
+      "steps": 5236,
+      "blocked": 0,
+      "violations": 0,
+      "total_net": 4930373.0
+    },
+    "unrestricted": {
+      "invoices": 3000,
+      "steps": 5238,
+      "blocked": 0,
+      "violations": 0,
+      "total_net": 4925829.0
+    },
+    "proposed": {
+      "invoices": 3000,
+      "steps": 5239,
+      "blocked": 0,
+      "violations": 0,
+      "total_net": 4930013.0
+    },
+    "sha256": "eed82f66ecbeb2276921dbe1a303a2684f3356c4e74bf9e63137f7afcebcfb5a"
+  },
+  "cap1_fee0": {
+    "always_retry": {
+      "invoices": 3000,
+      "steps": 5220,
+      "blocked": 0,
+      "violations": 0,
+      "total_net": 4935483.0
+    },
+    "simple": {
+      "invoices": 3000,
+      "steps": 5144,
+      "blocked": 0,
+      "violations": 0,
+      "total_net": 4976620.0
+    },
+    "never": {
+      "invoices": 3000,
+      "steps": 5245,
+      "blocked": 0,
+      "violations": 0,
+      "total_net": 4922538.0
+    },
+    "always": {
+      "invoices": 3000,
+      "steps": 5235,
+      "blocked": 0,
+      "violations": 0,
+      "total_net": 4934795.0
+    },
+    "uncertainty": {
+      "invoices": 3000,
+      "steps": 5245,
+      "blocked": 0,
+      "violations": 0,
+      "total_net": 4922538.0
+    },
+    "unrestricted": {
+      "invoices": 3000,
+      "steps": 5235,
+      "blocked": 0,
+      "violations": 0,
+      "total_net": 4934790.0
+    },
+    "proposed": {
+      "invoices": 3000,
+      "steps": 5235,
+      "blocked": 0,
+      "violations": 0,
+      "total_net": 4934795.0
+    },
+    "sha256": "80086d53cade9a6d916c05ddee53d5b0830decac11b39fbb7098a54cec69c42e"
+  },
+  "cap1_fee2": {
+    "always_retry": {
+      "invoices": 3000,
+      "steps": 5220,
+      "blocked": 0,
+      "violations": 0,
+      "total_net": 4935483.0
+    },
+    "simple": {
+      "invoices": 3000,
+      "steps": 5144,
+      "blocked": 0,
+      "violations": 0,
+      "total_net": 4971634.0
+    },
+    "never": {
+      "invoices": 3000,
+      "steps": 5245,
+      "blocked": 0,
+      "violations": 0,
+      "total_net": 4922538.0
+    },
+    "always": {
+      "invoices": 3000,
+      "steps": 5235,
+      "blocked": 0,
+      "violations": 0,
+      "total_net": 4929221.0
+    },
+    "uncertainty": {
+      "invoices": 3000,
+      "steps": 5245,
+      "blocked": 0,
+      "violations": 0,
+      "total_net": 4922538.0
+    },
+    "unrestricted": {
+      "invoices": 3000,
+      "steps": 5229,
+      "blocked": 0,
+      "violations": 0,
+      "total_net": 4933133.0
+    },
+    "proposed": {
+      "invoices": 3000,
+      "steps": 5229,
+      "blocked": 0,
+      "violations": 0,
+      "total_net": 4933285.0
+    },
+    "sha256": "00cbc130cfd608a2696475ca99b7a1f3ddd1557b237e41d68bebb8d771f36bdf"
+  },
+  "cap1_fee10": {
+    "always_retry": {
+      "invoices": 3000,
+      "steps": 5220,
+      "blocked": 0,
+      "violations": 0,
+      "total_net": 4935483.0
+    },
+    "simple": {
+      "invoices": 3000,
+      "steps": 5144,
+      "blocked": 0,
+      "violations": 0,
+      "total_net": 4951690.0
+    },
+    "never": {
+      "invoices": 3000,
+      "steps": 5245,
+      "blocked": 0,
+      "violations": 0,
+      "total_net": 4922538.0
+    },
+    "always": {
+      "invoices": 3000,
+      "steps": 5235,
+      "blocked": 0,
+      "violations": 0,
+      "total_net": 4906925.0
+    },
+    "uncertainty": {
+      "invoices": 3000,
+      "steps": 5245,
+      "blocked": 0,
+      "violations": 0,
+      "total_net": 4922538.0
+    },
+    "unrestricted": {
+      "invoices": 3000,
+      "steps": 5240,
+      "blocked": 0,
+      "violations": 0,
+      "total_net": 4928906.0
+    },
+    "proposed": {
+      "invoices": 3000,
+      "steps": 5240,
+      "blocked": 0,
+      "violations": 0,
+      "total_net": 4929161.0
+    },
+    "sha256": "c4c88cca7901077f535e0769488c99cf73d0e1db81963399cea8e51d62630d97"
+  },
+  "cap2_fee0": {
+    "always_retry": {
+      "invoices": 3000,
+      "steps": 5220,
+      "blocked": 0,
+      "violations": 0,
+      "total_net": 4935483.0
+    },
+    "simple": {
+      "invoices": 3000,
+      "steps": 5162,
+      "blocked": 0,
+      "violations": 0,
+      "total_net": 4940350.0
+    },
+    "never": {
+      "invoices": 3000,
+      "steps": 5245,
+      "blocked": 0,
+      "violations": 0,
+      "total_net": 4922538.0
+    },
+    "always": {
+      "invoices": 3000,
+      "steps": 5235,
+      "blocked": 0,
+      "violations": 0,
+      "total_net": 4934795.0
+    },
+    "uncertainty": {
+      "invoices": 3000,
+      "steps": 5245,
+      "blocked": 0,
+      "violations": 0,
+      "total_net": 4922538.0
+    },
+    "unrestricted": {
+      "invoices": 3000,
+      "steps": 5235,
+      "blocked": 0,
+      "violations": 0,
+      "total_net": 4934790.0
+    },
+    "proposed": {
+      "invoices": 3000,
+      "steps": 5235,
+      "blocked": 0,
+      "violations": 0,
+      "total_net": 4934795.0
+    },
+    "sha256": "c9cae127d376399f625f76605504d24a0a7a52c2f20e80d14e476347dc026192"
+  },
+  "cap2_fee2": {
+    "always_retry": {
+      "invoices": 3000,
+      "steps": 5220,
+      "blocked": 0,
+      "violations": 0,
+      "total_net": 4935483.0
+    },
+    "simple": {
+      "invoices": 3000,
+      "steps": 5162,
+      "blocked": 0,
+      "violations": 0,
+      "total_net": 4935364.0
+    },
+    "never": {
+      "invoices": 3000,
+      "steps": 5245,
+      "blocked": 0,
+      "violations": 0,
+      "total_net": 4922538.0
+    },
+    "always": {
+      "invoices": 3000,
+      "steps": 5235,
+      "blocked": 0,
+      "violations": 0,
+      "total_net": 4929221.0
+    },
+    "uncertainty": {
+      "invoices": 3000,
+      "steps": 5245,
+      "blocked": 0,
+      "violations": 0,
+      "total_net": 4922538.0
+    },
+    "unrestricted": {
+      "invoices": 3000,
+      "steps": 5229,
+      "blocked": 0,
+      "violations": 0,
+      "total_net": 4933133.0
+    },
+    "proposed": {
+      "invoices": 3000,
+      "steps": 5229,
+      "blocked": 0,
+      "violations": 0,
+      "total_net": 4933285.0
+    },
+    "sha256": "d78a8e73debc682f3f56b521c6a9e2fc7a489f181dbc05dc148c12be7cfe1be0"
+  },
+  "cap2_fee10": {
+    "always_retry": {
+      "invoices": 3000,
+      "steps": 5220,
+      "blocked": 0,
+      "violations": 0,
+      "total_net": 4935483.0
+    },
+    "simple": {
+      "invoices": 3000,
+      "steps": 5162,
+      "blocked": 0,
+      "violations": 0,
+      "total_net": 4915420.0
+    },
+    "never": {
+      "invoices": 3000,
+      "steps": 5245,
+      "blocked": 0,
+      "violations": 0,
+      "total_net": 4922538.0
+    },
+    "always": {
+      "invoices": 3000,
+      "steps": 5235,
+      "blocked": 0,
+      "violations": 0,
+      "total_net": 4906925.0
+    },
+    "uncertainty": {
+      "invoices": 3000,
+      "steps": 5245,
+      "blocked": 0,
+      "violations": 0,
+      "total_net": 4922538.0
+    },
+    "unrestricted": {
+      "invoices": 3000,
+      "steps": 5240,
+      "blocked": 0,
+      "violations": 0,
+      "total_net": 4928906.0
+    },
+    "proposed": {
+      "invoices": 3000,
+      "steps": 5240,
+      "blocked": 0,
+      "violations": 0,
+      "total_net": 4929161.0
+    },
+    "sha256": "db5ce3e5009d67fcaf3023edf6944e0d61bfc8051a3dbc467b4176894773b65a"
+  },
+  "outage": {
+    "always_retry": {
+      "invoices": 3000,
+      "steps": 5220,
+      "blocked": 0,
+      "violations": 0,
+      "total_net": 4935483.0
+    },
+    "simple": {
+      "invoices": 3000,
+      "steps": 5169,
+      "blocked": 0,
+      "violations": 0,
+      "total_net": 4967514.0
+    },
+    "never": {
+      "invoices": 3000,
+      "steps": 5245,
+      "blocked": 0,
+      "violations": 0,
+      "total_net": 4922538.0
+    },
+    "always": {
+      "invoices": 3000,
+      "steps": 5242,
+      "blocked": 0,
+      "violations": 0,
+      "total_net": 4924554.0
+    },
+    "uncertainty": {
+      "invoices": 3000,
+      "steps": 5245,
+      "blocked": 0,
+      "violations": 0,
+      "total_net": 4922538.0
+    },
+    "unrestricted": {
+      "invoices": 3000,
+      "steps": 5235,
+      "blocked": 0,
+      "violations": 0,
+      "total_net": 4930440.0
+    },
+    "proposed": {
+      "invoices": 3000,
+      "steps": 5235,
+      "blocked": 0,
+      "violations": 0,
+      "total_net": 4930592.0
+    },
+    "sha256": "5d9d3994f31b2ebe6de78b4df459d90a5d66aace534022050bbe1ec32df6c4e2"
+  }
+}

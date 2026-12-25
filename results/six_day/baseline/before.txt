@@ -12,7 +12,7 @@ action = <Action.RETRY_NUDGE: 'RETRY_NUDGE'>, used = 3
         result = apply_guardrails(action, context)
 >       assert result.final_action == (Action.WAIT if used == 3 else action)
 E       AssertionError: assert <Action.RETRY...'RETRY_NUDGE'> == <Action.WAIT: 'WAIT'>
-E         
+E
 E         - WAIT
 E         + RETRY_NUDGE
 

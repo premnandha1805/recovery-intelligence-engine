@@ -1,0 +1,6 @@
+{
+  "resamples": 2000,
+  "seed": 241206,
+  "method": "paired percentile within seed",
+  "primary": "cap1_fee2"
+}
