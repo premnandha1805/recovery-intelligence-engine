@@ -1,0 +1,88 @@
+{
+  "seeds": {
+    "train": [
+      2101,
+      2102,
+      2103,
+      2104,
+      2105,
+      2106,
+      2107,
+      2108
+    ],
+    "dev": [
+      2201,
+      2202,
+      2203
+    ],
+    "test": [
+      2301,
+      2302,
+      2303,
+      2304,
+      2305,
+      2306
+    ]
+  },
+  "customers": 1500,
+  "bootstrap_seed": 520193,
+  "resamples": 2000,
+  "primary": "standard",
+  "contrast": [
+    "eligible",
+    "unrestricted"
+  ],
+  "scenarios": {
+    "standard": {
+      "cap": 1,
+      "fee": 2,
+      "outage": 0
+    },
+    "no_contact": {
+      "cap": 0,
+      "fee": 2,
+      "outage": 0
+    },
+    "two_contacts": {
+      "cap": 2,
+      "fee": 2,
+      "outage": 0
+    },
+    "free": {
+      "cap": 1,
+      "fee": 0,
+      "outage": 0
+    },
+    "expensive": {
+      "cap": 1,
+      "fee": 10,
+      "outage": 0
+    },
+    "outage": {
+      "cap": 1,
+      "fee": 2,
+      "outage": 0.2
+    },
+    "drift": {
+      "cap": 1,
+      "fee": 2,
+      "outage": 0,
+      "response_scale": 0.5
+    },
+    "stale": {
+      "cap": 1,
+      "fee": 2,
+      "outage": 0,
+      "lag_days": 60
+    }
+  },
+  "effect_modifier": [
+    "no_contact",
+    "standard"
+  ],
+  "secondary": [
+    "adaptive",
+    "commit"
+  ],
+  "disagreement_threshold": 0.2
+}

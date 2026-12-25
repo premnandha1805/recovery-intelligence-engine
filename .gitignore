@@ -69,3 +69,4 @@ results/six_day/dev/
 results/six_day/test/*.gz
 results/six_day/replica/
 results/six_day/recheck/
+results/sequential/
