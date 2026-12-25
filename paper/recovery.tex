@@ -1,0 +1,183 @@
+\documentclass[conference]{IEEEtran}
+\usepackage{amsmath,amssymb,booktabs,graphicx,tikz,cite}
+\usepackage[hidelinks]{hyperref}
+\newcommand{\INR}{\textnormal{INR}\,}
+\newcommand{\E}{\mathbb{E}}
+\title{When Is Payment History Worth Fetching?\\A Simulation Study of Subscription Recovery Under Retry and Contact Limits}
+\author{\IEEEauthorblockN{Anonymous research manuscript}}
+\begin{document}
+\maketitle
+\begin{abstract}
+A payment recovery system may buy customer history to decide whether to send a reminder. If contact is prohibited, the same history may be worth much less. We isolate this effect by changing which actions enter a lookup calculation while keeping execution rules fixed. We compare nine policies on 9,000 synthetic failed renewals under eight scenarios. At a fee of INR 2, pricing only eligible actions saved INR 1.148 per invoice relative to pricing all actions when reminders were prohibited, but just INR 0.013 when one was permitted. The paired difference between these effects was INR 1.135 (95\% customer bootstrap interval 1.114 to 1.156). With no reminders, the two policies recovered identical aggregate revenue and used 138 versus 5,310 reads. A simple rule achieved the highest observed mean under the one-reminder setting. The evidence supports a narrow cost-saving mechanism in this simulator. It does not establish superior recovery in deployment.
+\end{abstract}
+\begin{IEEEkeywords}
+value of information, active feature acquisition, payment recovery, sequential decisions, simulation
+\end{IEEEkeywords}
+
+\section{Introduction}
+Consider a confirmed failed renewal for INR 999. A merchant can wait for passive settlement, retry, or pay extra to combine a retry with a reminder. A historical record might help distinguish customers for whom the combined action looks promising. Once the allowed reminder has been sent, a controller that still values the record for this purpose can spend money on an infeasible choice. Yet history could still help choose between waiting and retrying. The sign and size of the effect require measurement.
+
+This paper asks how much the set of permitted actions changes the economic value of retrieving history. We make three contributions. First, a matched control changes the action set used to price information while preserving the final guard and predictor. Second, a paired interaction estimates how this change behaves as the reminder cap tightens. Third, a finite-horizon extension puts a price on postponing a one-use lookup until the invoice fails again. We compare it with committing at the first decision.
+
+An earlier pilot selected a zero uncertainty threshold and consequently made no uncertainty-triggered reads. It could not distinguish that comparator from never fetching. We therefore designed a follow-up with new customer populations, a disagreement-based trigger, stale evidence, and an explicit contrast between reminder caps. We retain the pilot as development evidence and exclude its invoices from the follow-up estimates.
+
+\input{flow}
+
+\section{Related Work}
+Piskorz et al.~\cite{piskorz} develop feature acquisition methods for heterogeneous treatment decisions. Zhao and Harinen~\cite{zhao} study multiple treatments with different costs. Ji and Shafieezadeh~\cite{ji} address uncertainty in treatment assignment. We price observations separately from interventions. Our disagreement score measures sensitivity of the preferred action to missing history, whereas statistical uncertainty in treatment estimates would require a different analysis.
+
+Sequential measurement also has direct precedents. Yin et al.~\cite{yin} learn to acquire features while acting under partial observability. Krale et al.~\cite{krale} study control and measurement choices and formalize measuring value. Our planner uses a small, explicit tree with failure as the only continuation observation and one optional measurement of a fixed profile.
+
+Park and Duman~\cite{park} consider collection returns alongside customer churn. Przyby{\l}ek et al.~\cite{smart} describe a sequential debt collection system. Stripe and Adyen discuss learned retry timing and contextual bandits, respectively~\cite{stripe,adyen}. Machine-learned dunning also appears in US Patent 11587093B2~\cite{patent}. We fix the retry calendar and vary what the controller pays to learn. Prior work on conflicting payment finality~\cite{finality} and multi-step recovery safety~\cite{repair} motivates separate authorization and execution records. We assume confirmed failures and do not model conflicting financial ledgers. Our contribution is the controlled comparison under changing contact permissions. We claim no priority for active acquisition, payment retries or dynamic programming.
+
+\section{Method}
+\subsection{State, actions and boundary on information}
+Fig.~\ref{fig:flow} shows the decision cycle. The environment starts each invoice in a confirmed failed state. At days 0, 2, 7 and 14 a controller sees amount, method, reason, step, earlier cycle counts and outcomes, failure streak, retry and contact counters, consent and current status. Identifiers, private response tendencies, proxy engagement scores, current-cycle future outcomes and random draws are excluded from prediction.
+
+Waiting costs zero and permits passive settlement. A retry costs INR 5. A combined retry and reminder costs INR 15 and consumes one retry, one reminder and one intervention. The system permits at most three retries per invoice and two interventions in the open interval $(t-7,t)$. Reminders require consent and remaining allowance. Three consecutive earlier unpaid cycles force a stop. The environment rechecks authorization immediately before execution. A successful action credits the amount once and closes the invoice. The last failed decision expires unpaid. All fees remain in the ledger.
+
+The optional profile $H$ summarizes only earlier combined steps for this customer. Its value is none if none occurred, high if at least half settled at that step, and low otherwise. The label describes an association. It cannot attribute payment to a reminder. A read costs $f$ even on timeout and exhausts the single attempt. Successful answers remain available until termination.
+
+\subsection{Pricing a read}
+Let $b_h$ denote a belief over the three profiles and $p_{ha}$ the fitted probability of immediate settlement for action $a$ at the current visible state. With amount $m$ and intervention cost $c_a$, set $v_{ha}=mp_{ha}-c_a$. The one-step value of information for an action set $B$ is
+\begin{equation}
+ G(B)=\sum_h b_h\max_{a\in B}v_{ha}
+      -\max_{a\in B}\sum_h b_hv_{ha}.
+ \label{eq:gain}
+\end{equation}
+The eligible policy substitutes the current permitted set $A$ for $B$. The unrestricted control substitutes all three candidates. Both read only when $G(B)>f$, choose among $A$ and favor lower cost on a tie. On timeout they use the pre-read choice. A cached result replaces the belief for action selection.
+
+Removing an action need not decrease $G$. With two equally weighted profiles, suppose waiting and retrying have respective value pairs $(0,40)$ and $(40,0)$ across profiles. Adding a combined action worth 50 in both profiles makes a read worthless. Removing it raises the gain to 20. In contrast, with rows $(20,40,70)$ and $(20,40,0)$, removing the last action lowers the gain from 15 to zero. Thus the direction of the interaction is empirical.
+
+\subsection{Updating beliefs and valuing delay}
+A multinomial logistic regression estimates the initial prior. A customer with no prior periods or without consent has no earlier combined action under the generator, so we set the prior to none in those cases. After failure of $a$ the fitted model predicts survival $q_a$ and updated belief
+\begin{equation}
+ q_a=\sum_h b_h(1-p_{ha}),\quad
+ b'_h=b_h(1-p_{ha})/q_a .
+\end{equation}
+A zero-survival branch has no weight. The update uses fitted probabilities, which may be misspecified. No later action can occur on settlement.
+
+Let $K_h$ be optimal remaining value with known profile, $N$ remaining value without access, and $F$ value with the lookup still available. Write a prime for the next public state after a failed action, including its updated counters and belief. Terminal continuation values are zero. Backward induction gives
+\begin{align}
+ K_h &=\max_{a\in A}\{v_{ha}+(1-p_{ha})K'_h\},\\
+ N &=\max_{a\in A}\{\textstyle\sum_h b_hv_{ha}+q_a N'\},\\
+ D &=\max_{a\in A}\{\textstyle\sum_h b_hv_{ha}+q_a F'\},\\
+ R &=(1-u)\textstyle\sum_h b_h K_h+uN-f,\\
+ F &=\max\{R,D\},
+\end{align}
+where $u$ is the assumed timeout probability. Adaptive timing reads when $R>D$. Day-zero commitment chooses between $R$ and $N$ once. On a failed lookup, both follow $N$. Under the fitted tree $F$ weakly dominates commitment by backward induction since deferral retains the option to never read. Realized returns need not follow that ordering under prediction error.
+
+\section{Experiments}
+\subsection{Population and predictions}
+We generated 1,500 distinct customers per seed. Seeds 2101--2108 trained the models, 2201--2203 supported development and 2301--2306 supplied the holdout. Consent is fixed per customer with probability 0.9. We drew zero to six earlier periods uniformly and spaced them 30 days apart. Earlier invoices and the training invoice start failed. At each nonterminal training decision we randomize uniformly among eligible actions under a two-reminder allowance, recording the assignment probability and binary settlement.
+
+Six customer archetypes determine private base and response probabilities. The simulator draws subscription amounts from INR 499 to 9,999. It adds reason and step modifiers to the baseline, subtracts 0.03 per earlier unpaid cycle up to 0.40 and adds a Gaussian shock with standard deviation 0.02. A retry or combined action adds its customer-specific response increment and an independent shock of the same scale. Probabilities are clipped to $[0.01,0.99]$. Policies share the same outcome uniforms and shocks at each seed, customer, cycle and step. Only reached decisions enter the ledger.
+
+We fit one binary classifier per action using assigned rows. Development compared logistic regression, gradient-boosted trees and regularized logistic regression with a smoothed historical rate $(s+1)/(n+2)$ for $s$ earlier paid cycles among $n$. The last model ($C=0.15$) also uses unpaid count, streak, cold-start indicator, categoricals for $(n,s)$, failure reason, profile, step and counters. It omits amount and method from the conditional probability fit. Amount still enters every economic decision. The smoothed model minimized development Brier loss (0.20631 versus 0.20689 and 0.20701). A separate uniformly assigned trajectory per test invoice scores conditional predictions for the assigned actions. Prediction metrics are equal-weight averages over seeds. They do not measure policy value.
+
+\subsection{Controls, stress tests and inference}
+The remaining comparators are always retry if permitted, a simple rule that reads at the first eligible reminder and sends one for high history, a disagreement trigger, and finite-horizon policies with an immediate or no read. The simple rule otherwise retries if permitted and waits if necessary. Disagreement reads when at least 0.20 of belief mass would change the best permitted action upon learning $H$. The threshold is a design assumption. It replaces a degenerate pilot control.
+
+Standard conditions permit one reminder and charge INR 2 with available history. We change one condition at a time to allow zero or two reminders, price reads at zero or INR 10, cause a customer-keyed 20\% outage, omit the latest 60 days from a snapshot, or halve private action response increments on the evaluated invoice. The stale snapshot is consumed as current. The dynamic planners know outage probability, while the one-step rules do not discount their read gain for outages.
+
+For invoice $i$ and policy $p$, $Y_{ip}$ equals settlement credit less all intervention and read fees, including failed calls. Let $d_i(k)$ be eligible minus unrestricted $Y$ under cap $k$. The primary estimand is
+\begin{equation}
+ \Delta = \E[d_i(0)-d_i(1)] .
+\end{equation}
+We froze this contrast before the new holdout in repository revision \texttt{e8963d0}, following inspection of the pilot. This internal protocol is not an external preregistration. We resampled customers within seed 2,000 times, preserving all policy and scenario pairs (seed 520193). Intervals use the 2.5th and 97.5th percentiles. Secondary intervals are exploratory without multiplicity adjustment. Inference conditions on the fitted models and simulation law.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=.98\textwidth]{effect.pdf}
+\caption{Lookup attempts per invoice (left) and paired net difference with 95\% bootstrap intervals (right). Each row varies one standard condition. Some intervals are narrower than the markers. The cap interaction is computed within invoice.}
+\label{fig:effects}
+\end{figure*}
+
+\section{Results}
+\subsection{What changes when contact is prohibited?}
+The estimated interaction was \INR 1.135 per invoice [1.114, 1.156]. The six estimates in ascending seed order were 1.120, 1.143, 1.121, 1.135, 1.119 and 1.171. The effects differed sharply across caps (Fig.~\ref{fig:effects}).
+
+With no reminders, eligible pricing gained \INR 1.148 [1.127, 1.168] over unrestricted pricing. Reads fell from 5,310 to 138, a reduction of 97.4\%. Removing 5,172 reads saved \INR 10,344. Aggregate credits were identical and eligible pricing spent \INR 15 more on interventions. Net savings were therefore \INR 10,329 over 9,000 invoices. Fees drive this narrowly estimated contrast. Appendix~A examines invoice-level agreement.
+
+Allowing one reminder reduced the difference to \INR 0.0127 [0.0096, 0.0160]. Eligible pricing used 5,306 reads against 5,363, with the same aggregate credit and action spend. With two reminders, the observed difference was zero. These results support filtering blocked choices when estimating the value of history, especially when the blocked action would otherwise motivate many reads.
+
+\begin{table}[t]
+\caption{Standard conditions. Net INR and counts per initial invoice. Paid is a percentage.}
+\label{tab:outcomes}
+\centering\small
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Policy & Net & Paid & Reads & Reminders & Retries\\
+\midrule
+Always retry &1650.05&79.11&0&0&1.525\\
+History rule &1656.16&79.64&.845&.362&1.515\\
+Disagreement &1648.68&79.41&.470&.442&1.523\\
+Unrestricted gain &1650.36&79.41&.596&.425&1.521\\
+Eligible gain &1650.38&79.41&.590&.425&1.521\\
+\midrule
+Plan without read &1645.00&79.23&0&.317&1.433\\
+Plan with read &1646.38&79.40&.935&.290&1.419\\
+Commit on day 0 &1645.00&79.23&.088&.308&1.433\\
+Adaptive timing &1646.37&79.29&.095&.301&1.431\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Comparator performance and customer burden}
+Under standard conditions the history rule had the highest mean (Table~\ref{tab:outcomes}). Eligible gain trailed it by \INR 5.79 [difference $-12.48$ to $0.85$] while sending more reminders. Relative to always retry, eligible gain achieved $+0.33$ [$-8.10$, $8.39$]. The disagreement trigger fetched on 47.0\% of invoices. Eligible gain exceeded it by 1.69 [$-0.45$, $4.91$]. Each interval includes zero. In particular, the benefit against unrestricted pricing does not imply a benefit over a simple operating policy.
+
+Adaptive timing exceeded commitment by \INR 1.37 [0.04, 3.10]. It made 854 reads, 657 after day zero. Against planning without a read, the difference was 1.37 [$-1.22$, $4.02$]. The similar point estimates mask different paired variation. Against eligible one-step pricing it trailed by 4.01 [$-12.57$, $4.32$]. These unadjusted comparisons motivate further study of contact burden. They do not establish planner superiority.
+
+For example, on invoice 12 of seed 2301 the fitted value of deferring was 854.33 versus 853.18 for reading immediately. A retry failed. On day 2 the ordering reversed (671.63 versus 672.65). The policy read a high profile and executed a combined action, which failed. A day-7 retry settled the invoice. Net value was $999-5-2-15-5=972$. A read still carries a cost when the immediate action is unchanged.
+
+\subsection{Robustness, prediction and safety}
+The stale snapshot reduced the eligible policy's observed mean from 1650.38 to 1648.56. With outages, 1,038 attempts failed and were charged, and the mean fell to 1647.81. In both settings, and with halved action increments, the eligible-minus-unrestricted difference remained 0.0127. Common deterioration can be invisible in a relative comparison. Free reads yielded no net gap, while an INR 10 fee produced a gap of 0.0344 [0.0233, 0.0467].
+
+\begin{table}[t]
+\caption{Conditional prediction on 16,458 randomized test steps. Lower Brier and log loss are better. Accuracy uses 0.5.}
+\label{tab:models}
+\centering\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Model & Brier & Log loss & AUC & Accuracy (\%)\\
+\midrule
+Pilot logistic &.20282&.58866&.73881&68.09\\
+Retrained logistic &.20158&.58587&.74180&67.91\\
+Boosted trees &.20213&.58701&.74001&67.58\\
+Smoothed logistic &.20043&.58298&.74492&68.23\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:models} shows modest predictive changes. The selected model improved observed accuracy by 0.14 percentage points over the pilot, with no formal test of superiority. Both data volume and feature map changed relative to the pilot. The contemporaneous retrained baseline controls for training size.
+
+An independent pass checked 1,152,747 decisions across 648,000 matched policy--scenario trajectories. It found no repeated credit or lookup, blocked proposal or executed cap violation. These are repeated measurements on 9,000 customers. Deliberately invalid proposals were tested separately. The day spacing itself prevents two prior interventions from falling inside the rolling window at a scheduled decision. Window saturation therefore requires targeted boundary tests.
+
+\section{Limitations and Conclusion}
+The private response process is synthetic. Fixed consent, a coarse history category, a short horizon, repeated initially failed periods and additive response assumptions may favor particular choices. The simulator ignores churn, late reversals, gateway errors, escalation and the nuisance cost of a reminder beyond its price and cap. The stale scenario changes snapshot age without modeling time-varying consent. A timeout is a simulated event. This study does not establish durable exactly-once payment execution.
+
+The failure update conditions on a coarse profile. Unobserved heterogeneity within a category and selective survival under a learned policy can miscalibrate continuation probabilities. The intervals exclude retraining and simulator uncertainty. Six seed estimates from one generator cannot establish performance across merchants. Future work should vary merchant-level response regimes, validate with consented historical data, and assess reminder burden jointly with economic returns.
+
+Prohibiting reminders removed much of the reason to buy history. Pricing eligible actions avoided substantial lookup spending under that restriction, while the advantage nearly disappeared with one allowed reminder. A cheaper information policy and a higher-recovery policy can be different choices.
+
+\section*{Reproducibility and Disclosure}
+The accompanying code includes the pre-test protocol, seeds, model hashes, ledger checks, resampling, scenario tables and traces. Table~\ref{tab:outcomes} uses \texttt{policies.csv}, Table~\ref{tab:models} uses \texttt{predictive.csv}, and Fig.~\ref{fig:effects} uses \texttt{policies.csv} and \texttt{intervals.csv}. OpenAI ChatGPT (Codex) implemented the experimental extension, ran the simulations and checks, generated both figures and drafted the full manuscript and references from the supplied plan and literature. Author verification and venue-specific review are pending.
+
+\input{appendix}
+
+\begin{thebibliography}{99}
+\bibitem{piskorz} J. Piskorz, N. Astorga, J. Berrevoets, and M. van der Schaar, “Active feature acquisition for personalised treatment assignment,” in \emph{AISTATS}, PMLR 258, pp. 4330--4338, 2025.
+\bibitem{zhao} Z. Zhao and T. Harinen, “Uplift modeling for multiple treatments with cost optimization,” in \emph{IEEE DSAA}, pp. 422--431, 2019.
+\bibitem{ji} Y. Ji and A. Shafieezadeh, “Robust treatment assignment with uncertainty-aware causal forests: Joint optimization of accuracy and estimation uncertainty,” \emph{Expert Systems with Applications}, art. 130578, 2026.
+\bibitem{yin} H. Yin, Y. Li, S. J. Pan, C. Zhang, and S. Tschiatschek, “Reinforcement learning with efficient active feature acquisition,” arXiv:2011.00825, 2020.
+\bibitem{krale} M. Krale, T. D. Sim\~ao, and N. Jansen, “Act-then-measure: Reinforcement learning for partially observable environments with active measuring,” in \emph{ICAPS}, 2023.
+\bibitem{park} M. Park and E. Duman, “Optimizing collection processes using conservative Q-learning,” \emph{Expert Systems with Applications}, art. 130593, 2026.
+\bibitem{smart} M. Przyby{\l}ek et al., “Towards a smart debt collection system: A design science research approach,” \emph{Journal of Big Data}, vol. 12, art. 193, 2025.
+\bibitem{stripe} Stripe, “How we built it: Smart Retries,” engineering blog. \url{https://stripe.com/blog/how-we-built-it-smart-retries}
+\bibitem{adyen} Adyen, “Rescuing failed subscription payments using contextual multi-armed bandits.” \url{https://www.adyen.com/en_GB/knowledge-hub/contextual-multi-armed-bandits}
+\bibitem{patent} “Optimized dunning using machine-learned model,” U.S. Patent 11 587 093 B2, Feb. 21, 2023.
+\bibitem{finality} A. Sharma, “FinalityBench: An effect-level benchmark for agent decisions under delayed and conflicting financial finality,” arXiv:2609.04706, preprint, 2026.
+\bibitem{repair} V. Singh et al., “Policy-constrained causal repair for tool-using agents,” arXiv:2612.00565, preprint, 2026.
+\end{thebibliography}
+\end{document}

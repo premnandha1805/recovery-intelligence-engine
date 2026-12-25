@@ -1,0 +1,25 @@
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\scriptsize,>=stealth,
+  box/.style={draw=black!50,rounded corners=2pt,align=center,
+  text width=32mm,minimum height=8mm,inner sep=2pt},
+  flowarrow/.style={->,thick,draw=black!72}]
+\node[box] (s) at (0,0) {Verify failed status\\and mandatory limits};
+\node[box] (b) at (4.15,0) {Form eligible actions\\and history belief};
+\node[box,fill=teal!8] (g) at (4.15,-1.38) {Price the read\\or reuse the cache};
+\node[box] (r) at (0,-1.38) {Read once, charge fee\\and record availability};
+\node[box] (a) at (2.08,-2.8) {Choose action and\\recheck permission};
+\node[box] (l) at (2.08,-4.05) {Log execution, fees\\and settlement};
+\draw[flowarrow] (s)--(b);
+\draw[flowarrow] (b)--(g);
+\draw[flowarrow] (g)--(r);
+\draw[flowarrow] (r.south)--++(0,-.24)-|(a.north west);
+\draw[flowarrow] (g.south)--++(0,-.24)-|(a.north east);
+\draw[flowarrow] (a)--(l);
+\draw[flowarrow] (l.west)--(-2.04,-4.05) |- (s.west);
+\node[anchor=west,align=left] at (-1.98,-3.23) {Failed with\\time left};
+\draw[flowarrow] (l.east)--(4.48,-4.05) node[right,align=left] {End};
+\end{tikzpicture}
+\caption{One billing cycle. A resolved payment ends recovery. An unresolved status requires verification before any active step. Only the simulator sees private response probabilities.}
+\label{fig:flow}
+\end{figure}
