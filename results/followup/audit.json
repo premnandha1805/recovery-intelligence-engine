@@ -1,0 +1,76 @@
+{
+  "seeds": [
+    {
+      "seed": 2301,
+      "decisions": 196798,
+      "invoices": 108000,
+      "net": 174102103,
+      "blocked": 0,
+      "duplicate_credits": 0,
+      "repeated_lookups": 0,
+      "violations": 0,
+      "sha256": "46a921e7089fe3555c53632613c153150a3e4ebcf42872240805525959fd7d2e"
+    },
+    {
+      "seed": 2302,
+      "decisions": 194201,
+      "invoices": 108000,
+      "net": 171757103,
+      "blocked": 0,
+      "duplicate_credits": 0,
+      "repeated_lookups": 0,
+      "violations": 0,
+      "sha256": "8a015d1bc3a64e52210e6a5eabbe5877d9fa073f75ad700108356beb64b1a97a"
+    },
+    {
+      "seed": 2303,
+      "decisions": 189353,
+      "invoices": 108000,
+      "net": 174601233,
+      "blocked": 0,
+      "duplicate_credits": 0,
+      "repeated_lookups": 0,
+      "violations": 0,
+      "sha256": "2f7a3368b1d1109b6fc57259e0e405f9818bbfb1d1abf7b41dd9ec654ab5b927"
+    },
+    {
+      "seed": 2304,
+      "decisions": 189875,
+      "invoices": 108000,
+      "net": 182684541,
+      "blocked": 0,
+      "duplicate_credits": 0,
+      "repeated_lookups": 0,
+      "violations": 0,
+      "sha256": "28cd105ef32196fc91163eb5c24381e0b07566afe4818cc17511debbcf45e6cb"
+    },
+    {
+      "seed": 2305,
+      "decisions": 191252,
+      "invoices": 108000,
+      "net": 172521368,
+      "blocked": 0,
+      "duplicate_credits": 0,
+      "repeated_lookups": 0,
+      "violations": 0,
+      "sha256": "4c85829319bfe839a743257573b2dd0e59399bb083d97858921562ecbfd0bfc6"
+    },
+    {
+      "seed": 2306,
+      "decisions": 191268,
+      "invoices": 108000,
+      "net": 184380464,
+      "blocked": 0,
+      "duplicate_credits": 0,
+      "repeated_lookups": 0,
+      "violations": 0,
+      "sha256": "dc5c8063df898ba34c18a45a9c18ad4e1f695ba421e4209015d65485e2fe6a33"
+    }
+  ],
+  "examples": {
+    "postponed": "2301-cust_000012",
+    "changed": "2301-cust_000002",
+    "skipped": "2301-cust_000001",
+    "timeout": "2301-cust_000036"
+  }
+}

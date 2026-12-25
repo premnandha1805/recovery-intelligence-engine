@@ -262,7 +262,8 @@ async def test_f_two_concurrent_requests_same_payment_id(tmp_path: pathlib.Path)
     """
     app_instance, db, _ = await init_test_app(tmp_path)
     try:
-        mock_slow_llm = make_mock_llm(delay_s=0.3)
+        # Fourth attempt has exhausted its retries. Use a legal response to isolate cache locking.
+        mock_slow_llm = make_mock_llm(decision="WAIT", delay_s=0.3)
         structured_mock = mock_slow_llm.with_structured_output.return_value
 
         app_instance.state.graph = create_recovery_graph(
@@ -593,7 +594,8 @@ async def test_m_graceful_shutdown_closes_connection(tmp_path: pathlib.Path):
     test_db_path = str(tmp_path / "shutdown_test.db")
 
     from unittest.mock import patch
-    with patch.dict(os.environ, {"PERSISTENCE_BACKEND": "sqlite"}):
+    with patch.dict(os.environ, {"PERSISTENCE_BACKEND": "sqlite", "AZURE_OPENAI_API_KEY": "mock",
+                                 "AZURE_AI_PROJECT_ENDPOINT": "https://mock.invalid"}):
         with patch("decision_engine.service.DEFAULT_AUDIT_DB_PATH", test_db_path):
             async with lifespan(app):
                 assert app.state.db is not None

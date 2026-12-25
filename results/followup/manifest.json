@@ -1,0 +1,240 @@
+{
+  "lock": {
+    "design": {
+      "seeds": {
+        "train": [
+          2101,
+          2102,
+          2103,
+          2104,
+          2105,
+          2106,
+          2107,
+          2108
+        ],
+        "dev": [
+          2201,
+          2202,
+          2203
+        ],
+        "test": [
+          2301,
+          2302,
+          2303,
+          2304,
+          2305,
+          2306
+        ]
+      },
+      "customers": 1500,
+      "bootstrap_seed": 520193,
+      "resamples": 2000,
+      "primary": "standard",
+      "contrast": [
+        "eligible",
+        "unrestricted"
+      ],
+      "scenarios": {
+        "standard": {
+          "cap": 1,
+          "fee": 2,
+          "outage": 0
+        },
+        "no_contact": {
+          "cap": 0,
+          "fee": 2,
+          "outage": 0
+        },
+        "two_contacts": {
+          "cap": 2,
+          "fee": 2,
+          "outage": 0
+        },
+        "free": {
+          "cap": 1,
+          "fee": 0,
+          "outage": 0
+        },
+        "expensive": {
+          "cap": 1,
+          "fee": 10,
+          "outage": 0
+        },
+        "outage": {
+          "cap": 1,
+          "fee": 2,
+          "outage": 0.2
+        },
+        "drift": {
+          "cap": 1,
+          "fee": 2,
+          "outage": 0,
+          "response_scale": 0.5
+        },
+        "stale": {
+          "cap": 1,
+          "fee": 2,
+          "outage": 0,
+          "lag_days": 60
+        }
+      },
+      "effect_modifier": [
+        "no_contact",
+        "standard"
+      ],
+      "secondary": [
+        "adaptive",
+        "commit"
+      ],
+      "disagreement_threshold": 0.2
+    },
+    "selected": "smoothed",
+    "dev": {
+      "logistic": {
+        "WAIT": {
+          "n": 3023,
+          "brier": 0.18992620819583222,
+          "accuracy": 0.6996361230565663,
+          "auc": 0.7371408573414389,
+          "log_loss": 0.5553652009973624
+        },
+        "RETRY": {
+          "n": 2819,
+          "brier": 0.21599889259988606,
+          "accuracy": 0.6598084427101809,
+          "auc": 0.7097247323155724,
+          "log_loss": 0.6202583384640784
+        },
+        "RETRY_NUDGE": {
+          "n": 2247,
+          "brier": 0.21828185012449544,
+          "accuracy": 0.6377392078326658,
+          "auc": 0.7048264551857457,
+          "log_loss": 0.6256881950889115
+        },
+        "pooled": {
+          "n": 8089,
+          "brier": 0.20688924747741635,
+          "accuracy": 0.6685622450241068,
+          "auc": 0.7296080681710717,
+          "log_loss": 0.5975149750414201
+        }
+      },
+      "boosted": {
+        "WAIT": {
+          "n": 3023,
+          "brier": 0.19221109153809343,
+          "accuracy": 0.6950049619583195,
+          "auc": 0.7277701095415701,
+          "log_loss": 0.5616100713007912
+        },
+        "RETRY": {
+          "n": 2819,
+          "brier": 0.21559600595769093,
+          "accuracy": 0.6551968783256474,
+          "auc": 0.7105915344011449,
+          "log_loss": 0.6191140098156174
+        },
+        "RETRY_NUDGE": {
+          "n": 2247,
+          "brier": 0.21615683419588846,
+          "accuracy": 0.6497552291944815,
+          "auc": 0.7111181974473344,
+          "log_loss": 0.6209617897428003
+        },
+        "pooled": {
+          "n": 8089,
+          "brier": 0.20701244615558767,
+          "accuracy": 0.6685622450241068,
+          "auc": 0.7290680914534597,
+          "log_loss": 0.5981370726622065
+        }
+      },
+      "smoothed": {
+        "WAIT": {
+          "n": 3023,
+          "brier": 0.1901218713980849,
+          "accuracy": 0.6979821369500496,
+          "auc": 0.7357238651826182,
+          "log_loss": 0.5559970402759785
+        },
+        "RETRY": {
+          "n": 2819,
+          "brier": 0.21557737189427184,
+          "accuracy": 0.6534231997162114,
+          "auc": 0.7108084871932263,
+          "log_loss": 0.6185917739102964
+        },
+        "RETRY_NUDGE": {
+          "n": 2247,
+          "brier": 0.21647394568550196,
+          "accuracy": 0.6404094348019582,
+          "auc": 0.7101033108595242,
+          "log_loss": 0.6214756103187702
+        },
+        "pooled": {
+          "n": 8089,
+          "brier": 0.20631326301912298,
+          "accuracy": 0.6664606255408579,
+          "auc": 0.7313926546221071,
+          "log_loss": 0.5960001186541828
+        }
+      }
+    },
+    "model_hash": "cd8ed793d611b6ff88509d3931788e33eb87b1478f590300485fa2347d2722e5",
+    "train_counts": {
+      "RETRY": {
+        "0": 4060,
+        "1": 3602
+      },
+      "RETRY_NUDGE": {
+        "0": 3422,
+        "1": 2889
+      },
+      "WAIT": {
+        "0": 5549,
+        "1": 2686
+      }
+    },
+    "features": [
+      "amount",
+      "step",
+      "retries",
+      "recent",
+      "reminders",
+      "periods",
+      "settled_before",
+      "streak",
+      "method",
+      "reason",
+      "history"
+    ],
+    "history_prior": [
+      "amount",
+      "step",
+      "retries",
+      "recent",
+      "reminders",
+      "periods",
+      "settled_before",
+      "streak",
+      "method",
+      "reason"
+    ]
+  },
+  "split": "test",
+  "policies": [
+    "eligible",
+    "unrestricted",
+    "disagreement",
+    "simple",
+    "always_retry",
+    "never",
+    "always",
+    "commit",
+    "adaptive"
+  ],
+  "python": "3.12.14",
+  "pilot_hash": "df663ae422c4b3ec78219bbb17f319abb8426b8989c9c0f1f282a61611cb3238",
+  "revision": "e8963d0cf875f2cb4740249d6d02bf58289788f5"
+}
