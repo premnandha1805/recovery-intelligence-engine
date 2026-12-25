@@ -1,11 +1,13 @@
-import React from 'react';
+import React, { useState } from 'react';
+import { Study } from './Study';
 
 export const PolicyComparisonTab: React.FC = () => {
+  const [legacy, setLegacy] = useState(false);
   // Exact data from ml/evaluation/rule_based_v2_comparison_summary.csv (Seed 777 holdout)
   const policies = [
     {
       name: 'CausalUpliftPolicy',
-      tag: 'RECOMMENDED',
+      tag: 'HIGHEST MEAN',
       netFormatted: '₹16.49M',
       netFull: '₹16,486,990.85',
       gross: '₹16,740,795.85',
@@ -71,15 +73,18 @@ export const PolicyComparisonTab: React.FC = () => {
     },
   ];
 
+  if (!legacy) return <Study onLegacy={() => setLegacy(true)} />;
+
   return (
     <div className="flex flex-col w-full text-on-surface">
       {/* ── Page Header ──────────────────────────────────────────────────── */}
       <div className="flex flex-col mb-space-lg">
         <h1 className="font-display-lg text-[22px] sm:text-[28px] text-on-surface font-semibold tracking-tight">
-          Policy Comparison
+          Historical attempt comparison · Seed 777
         </h1>
         <p className="font-body-md text-on-surface-variant mt-1 text-[13px] sm:text-[14px]">
-          Offline evaluation of recovery policies
+          Expected values on pre-generated attempts
+          <button onClick={() => setLegacy(false)} className="text-primary ml-4 underline">Return to invoice study</button>
         </p>
       </div>
 
@@ -92,7 +97,7 @@ export const PolicyComparisonTab: React.FC = () => {
               CausalUpliftPolicy
             </div>
             <div className="font-body-sm text-[12px] text-on-surface-variant mt-0.5">
-              Multi-Armed Causal Bandit (#1 Ranked)
+              T-learner on historical attempts
             </div>
           </div>
         </div>

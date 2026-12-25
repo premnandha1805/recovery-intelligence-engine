@@ -1,3 +1,4 @@
+import { Activity } from 'lucide-react';
 import React, { useEffect, useState } from 'react';
 import { checkSystemHealth } from '../services/api';
 import { TabType } from './Tabs';
@@ -10,8 +11,8 @@ interface HeaderProps {
 
 export const Header: React.FC<HeaderProps> = ({ activeTab, onTabChange, latencyMs }) => {
   const [health, setHealth] = useState<{ ok: boolean; checking: boolean }>({
-    ok: true,
-    checking: false,
+    ok: false,
+    checking: true,
   });
 
   useEffect(() => {
@@ -39,16 +40,12 @@ export const Header: React.FC<HeaderProps> = ({ activeTab, onTabChange, latencyM
       <div className="h-16 max-w-[1440px] mx-auto px-3 sm:px-gutter-desktop flex items-center justify-between gap-1 sm:gap-space-md">
         {/* Brand & Logo */}
         <div className="flex items-center gap-2 sm:gap-space-md shrink-0">
-          <img
-            alt="Recovery Intelligence Engine Logo"
-            className="h-6 sm:h-7 w-auto object-contain"
-            src="https://lh3.googleusercontent.com/aida/AEtjO1X9tiajaVhbMErEH5uUblrS2G0u6M4FSxN3EZAfHOIV_Z7MFUSm2AGE_sfuuvOrPdk4jjqXj6oqR39RTnXmrM93fNjeoggvJCuLQZTFRpd_N80oorGmHdNp-y4WPuXA513-oMhBPy0GuBu9F4vbPAfRIlVJpv3IKgfhYDGYM4aiNpqWZclVcaIZvcD8NdHojS5PTILEQ2-0AAnGBcsEN5mL9N77nVx6KXZTIrSx_IXMWe9Anm_ATpKpRcU"
-          />
+          <Activity className="w-6 h-6 text-primary" aria-hidden />
           <div className="flex flex-col">
-            <span className="font-headline-sm text-[13px] sm:text-[15px] tracking-tight text-on-surface font-semibold truncate max-w-[120px] xs:max-w-[180px] sm:max-w-none">
+            <span className="font-headline-sm hidden md:inline text-[13px] sm:text-[15px] tracking-tight text-on-surface font-semibold truncate max-w-[120px] xs:max-w-[180px] sm:max-w-none">
               Recovery Intelligence
             </span>
-            <span className="font-body-sm text-[11px] sm:text-[12px] text-on-surface-variant hidden md:block">
+            <span className="font-body-sm text-[11px] sm:text-[12px] text-on-surface-variant hidden lg:block">
               Causal decisions for failed payments
             </span>
           </div>
@@ -112,7 +109,7 @@ export const Header: React.FC<HeaderProps> = ({ activeTab, onTabChange, latencyM
             <span className="font-label-caps text-[10px] sm:text-[11px] text-on-surface-variant uppercase hidden sm:inline">API:</span>
             <span className={`font-label-caps text-[10px] sm:text-[11px] font-medium ${health.ok ? 'text-primary' : 'text-tertiary'}`}>
               <span className="sm:hidden">{health.ok ? 'Live' : 'Off'}</span>
-              <span className="hidden sm:inline">{health.ok ? 'Connected' : 'Connecting'}</span>
+              <span className="hidden sm:inline">{health.checking ? 'Checking' : health.ok ? 'Connected' : 'Offline'}</span>
             </span>
             {latencyMs !== undefined && (
               <span className="font-mono-code-sm text-[10px] sm:text-[11px] text-on-surface-variant ml-1 pl-1 border-l border-surface-container-high hidden md:inline">

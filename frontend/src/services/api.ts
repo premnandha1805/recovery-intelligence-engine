@@ -49,14 +49,14 @@ export async function evaluatePaymentDecision(
   }
 
   // Ensure payment_id matches backend validation contract (pay_XXXXXX_aY)
-  const originalPaymentId = payload.payment_id;
-  const isValidFormat = /^pay_\d{6}_a\d$/.test(originalPaymentId);
-  const normalizedPayload: CreateDecisionRequest = {
-    ...payload,
-    payment_id: isValidFormat ? originalPaymentId : 'pay_910099_a1',
-  };
+  if (!/^pay_\d{6}_a\d+$/.test(payload.payment_id)) {
+    return {
+      error: { code: 'INVALID_ID', message: 'Use a payment ID such as pay_000001_a1.' },
+      latencyMs: 0, usedProxy: false, corsBlocked: false,
+    };
+  }
 
-  const jsonBody = JSON.stringify(normalizedPayload);
+  const jsonBody = JSON.stringify(payload);
   const targetUrl = `${API_BASE_URL}/decisions`;
 
   try {
@@ -84,8 +84,11 @@ export async function evaluatePaymentDecision(
     }
 
     const data: DecisionResponse = await res.json();
-    if (!isValidFormat) {
-      data.payment_id = originalPaymentId;
+    if (data.payment_id !== payload.payment_id) {
+      return {
+        error: { code: 'ID_MISMATCH', message: 'The response belongs to a different payment.' },
+        latencyMs, usedProxy: false, corsBlocked: false,
+      };
     }
     return {
       data,

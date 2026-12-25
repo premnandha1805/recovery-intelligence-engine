@@ -31,8 +31,8 @@ export const App: React.FC = () => {
       />
 
       {/* Main Content Area */}
-      <main className="w-full pt-16 max-w-[1440px] mx-auto px-4 sm:px-gutter-desktop flex-1 flex flex-col py-5 sm:py-space-xl">
-        {activeTab === 'live' && (
+      <main className="w-full pt-24 max-w-[1440px] mx-auto px-4 sm:px-gutter-desktop flex-1 flex flex-col pb-6">
+        <div hidden={activeTab !== 'live'}>
           <LiveDecisionTab
             onAddAuditRecord={handleAddAuditRecord}
             onLatencyUpdate={setLastLatencyMs}
@@ -41,7 +41,7 @@ export const App: React.FC = () => {
             currentResult={currentResult}
             setCurrentResult={setCurrentResult}
           />
-        )}
+        </div>
 
         {activeTab === 'policy' && <PolicyComparisonTab />}
 

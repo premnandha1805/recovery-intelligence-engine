@@ -38,12 +38,21 @@ export const LiveDecisionTab: React.FC<LiveDecisionTabProps> = ({
   const [paymentMethod, setPaymentMethod] = useState<'upi' | 'card' | 'netbanking' | 'wallet'>('upi');
   const [failureReason, setFailureReason] = useState<string>('temporary_bank_issue');
 
+  const [consent, setConsent] = useState(false);
+  const [sent, setSent] = useState(0);
+  const [cap, setCap] = useState(1);
+  const [paymentStatus, setPaymentStatus] = useState<'failed' | 'pending' | 'recovered'>('failed');
   const [copied, setCopied] = useState<boolean>(false);
   const [apiError, setApiError] = useState<string | null>(null);
 
   // Apply scenario presets
   const applyPreset = (preset: 'reliable' | 'chronic' | 'guardrail') => {
     setActiveScenario(preset);
+    setCurrentResult(null);
+    setConsent(false);
+    setSent(0);
+    setCap(1);
+    setPaymentStatus('failed');
     setApiError(null);
     if (preset === 'reliable') {
       setPaymentId('pay_910099_a1');
@@ -88,19 +97,24 @@ export const LiveDecisionTab: React.FC<LiveDecisionTabProps> = ({
   };
 
   // Main evaluation calling the real deployed API
-  const handleEvaluate = async (customPayload?: CreateDecisionRequest) => {
+  const handleEvaluate = async (overrideAmount?: number) => {
     setEvaluating(true);
     setApiError(null);
 
-    const payload: CreateDecisionRequest = customPayload || {
+    setCurrentResult(null);
+    const payload: CreateDecisionRequest = {
       payment_id: paymentId,
       features: {
-        amount,
+        amount: overrideAmount ?? amount,
+        contact_consent: consent,
+        reminders_sent: sent,
+        reminder_cap: cap,
+        status: paymentStatus,
         attempt_number: attemptNumber,
         dynamic_success_rate: dynamicSuccessRate,
         cumulative_failures: cumulativeFailures,
         consecutive_failed_cycles: consecutiveFailedCycles,
-        consecutive_failures: consecutiveFailedCycles >= 3 ? 0 : cumulativeFailures,
+        consecutive_failures: consecutiveFailedCycles,
         notification_engagement_score: notificationScore,
         contact_response_score: contactScore,
         payment_method: paymentMethod,
@@ -144,33 +158,12 @@ export const LiveDecisionTab: React.FC<LiveDecisionTabProps> = ({
 
   const handleChangeAmountTo7500 = () => {
     setAmount(7500);
-    handleEvaluate({
-      payment_id: paymentId,
-      features: {
-        amount: 7500,
-        attempt_number: attemptNumber,
-        dynamic_success_rate: dynamicSuccessRate,
-        cumulative_failures: cumulativeFailures,
-        consecutive_failed_cycles: consecutiveFailedCycles,
-        consecutive_failures: consecutiveFailedCycles >= 3 ? 0 : cumulativeFailures,
-        notification_engagement_score: notificationScore,
-        contact_response_score: contactScore,
-        payment_method: paymentMethod,
-        failure_reason: failureReason as any,
-      },
-      force_recompute: false,
-    });
+    handleEvaluate(7500);
   };
 
-  // Resolved result presentation
   const isOverridden = currentResult?.guardrail_overridden;
-  const isCache = currentResult?.decision_source === 'cache';
-  const confidencePct = Math.round((currentResult?.confidence ?? 0.95) * 100);
-
-  // Extract expected net value from LLM reasoning if present (real server returned value)
-  const reasoningText = currentResult?.reasoning || '';
-  const netMatch = reasoningText.match(/(?:net expected value|net value)\s*(?:of)?\s*(?:\()?\s*(?:INR\s*)?([\d,]+\.?\d*)\s*(?:INR)?/i) || reasoningText.match(/INR\s*([\d,]+\.?\d*)/i);
-  const displayedNetValue = netMatch ? `₹${parseFloat(netMatch[1].replace(/,/g, '')).toLocaleString('en-IN')}` : currentResult ? '—' : '₹2,018';
+  const confidence = currentResult?.confidence;
+  const confidencePct = confidence == null ? '—' : Math.round(confidence * 100) + '%';
 
   return (
     <div className="flex flex-col w-full text-on-surface">
@@ -199,26 +192,26 @@ export const LiveDecisionTab: React.FC<LiveDecisionTabProps> = ({
           <div className="flex items-center gap-space-xs flex-1 px-space-sm py-space-xs bg-surface-container rounded">
             <span className="w-1.5 h-1.5 rounded-full bg-primary"></span>
             <span className="text-on-surface-variant font-medium">1. Context</span>
-            <span className="text-primary ml-auto">Features Checked</span>
+            <span className="text-primary ml-auto">Inputs</span>
           </div>
           <span className="px-space-xs text-outline">→</span>
           <div className="flex items-center gap-space-xs flex-1 px-space-sm py-space-xs bg-surface-container rounded">
             <span className="w-1.5 h-1.5 rounded-full bg-primary"></span>
             <span className="text-on-surface-variant font-medium">2. Estimation</span>
-            <span className="text-primary ml-auto">Causal Loss</span>
+            <span className="text-primary ml-auto">Action values</span>
           </div>
           <span className="px-space-xs text-outline">→</span>
           <div className="flex items-center gap-space-xs flex-1 px-space-sm py-space-xs bg-surface-container rounded">
             <span className="w-1.5 h-1.5 rounded-full bg-secondary"></span>
             <span className="text-on-surface-variant font-medium">3. Reasoning</span>
-            <span className="text-secondary ml-auto">LLM Synthesized</span>
+            <span className="text-secondary ml-auto">Policy</span>
           </div>
           <span className="px-space-xs text-outline">→</span>
           <div className={`flex items-center gap-space-xs flex-1 px-space-sm py-space-xs rounded ${isOverridden ? 'bg-error-container/30' : 'bg-surface-container'}`}>
             <span className={`w-1.5 h-1.5 rounded-full ${isOverridden ? 'bg-error' : 'bg-primary'}`}></span>
             <span className={`font-medium ${isOverridden ? 'text-error' : 'text-on-surface-variant'}`}>4. Guardrails</span>
             <span className={`ml-auto ${isOverridden ? 'text-error font-semibold' : 'text-primary'}`}>
-              {isOverridden ? 'Overridden' : 'Passed'}
+              {!currentResult ? 'Pending' : isOverridden ? 'Overridden' : 'Passed'}
             </span>
           </div>
           <span className="px-space-xs text-outline">→</span>
@@ -226,7 +219,7 @@ export const LiveDecisionTab: React.FC<LiveDecisionTabProps> = ({
             <span className={`w-1.5 h-1.5 rounded-full ${isOverridden ? 'bg-error' : 'bg-primary'}`}></span>
             <span className={`font-semibold ${isOverridden ? 'text-error' : 'text-primary'}`}>5. Final Action</span>
             <span className="text-on-surface ml-auto font-medium">
-              {evaluating ? 'Evaluating...' : currentResult?.final_action || 'RETRY_NUDGE'}
+              {evaluating ? 'Evaluating...' : currentResult?.final_action || '—'}
             </span>
           </div>
         </div>
@@ -236,7 +229,7 @@ export const LiveDecisionTab: React.FC<LiveDecisionTabProps> = ({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-space-xl items-start">
         {/* LEFT COLUMN: Payment Scenario */}
         <div className="lg:col-span-5 flex flex-col gap-space-lg">
-          <div className="bg-surface-container-low rounded-xl p-space-lg shadow-sm border border-surface-container-high/60 flex flex-col gap-space-md">
+          <div onChange={() => setCurrentResult(null)} className="bg-surface-container-low rounded-xl p-space-lg shadow-sm border border-surface-container-high/60 flex flex-col gap-space-md">
             <div className="flex items-center justify-between">
               <h2 className="font-headline-sm text-headline-sm text-on-surface font-semibold">
                 Payment Scenario
@@ -411,14 +404,14 @@ export const LiveDecisionTab: React.FC<LiveDecisionTabProps> = ({
                     <button
                       key={m}
                       type="button"
-                      onClick={() => setPaymentMethod(m)}
+                      onClick={() => { setCurrentResult(null); setPaymentMethod(m); }}
                       className={`py-1.5 sm:py-1 text-[11px] font-label-caps uppercase rounded transition-colors cursor-pointer text-center ${
                         paymentMethod === m
                           ? 'bg-surface-container-highest text-on-surface font-semibold shadow-sm'
                           : 'text-on-surface-variant hover:text-on-surface'
                       }`}
                     >
-                      {m === 'wallet' ? 'eNACH' : m}
+                      {m}
                     </button>
                   ))}
                 </div>
@@ -436,11 +429,35 @@ export const LiveDecisionTab: React.FC<LiveDecisionTabProps> = ({
                   <option value="insufficient_funds">insufficient_funds</option>
                   <option value="bank_decline">bank_decline</option>
                   <option value="network_error">network_error</option>
+                  <option value="authentication_failure">authentication_failure</option>
                   <option value="expired_card">expired_card</option>
                 </select>
               </div>
             </div>
 
+            <fieldset className="grid grid-cols-2 gap-3 border-t border-surface-container-high pt-3 text-xs" disabled={evaluating}>
+              <legend className="text-on-surface-variant pr-2">Payment and contact limits</legend>
+              <label className="grid gap-1">Payment status
+                <select className="bg-surface rounded p-2" value={paymentStatus}
+                  onChange={e => setPaymentStatus(e.target.value as typeof paymentStatus)}>
+                  <option value="failed">Confirmed failure</option>
+                  <option value="pending">Pending verification</option>
+                  <option value="recovered">Recovered</option>
+                </select>
+              </label>
+              <label className="flex items-center gap-2">
+                <input type="checkbox" checked={consent} onChange={e => setConsent(e.target.checked)} />
+                Reminder consent
+              </label>
+              <label className="grid gap-1">Reminders sent
+                <input className="bg-surface rounded p-2 w-full" type="number" min="0" value={sent}
+                  onChange={e => setSent(Math.max(0, Math.floor(Number(e.target.value))))} />
+              </label>
+              <label className="grid gap-1">Reminder cap
+                <input className="bg-surface rounded p-2 w-full" type="number" min="0" value={cap}
+                  onChange={e => setCap(Math.max(0, Math.floor(Number(e.target.value))))} />
+              </label>
+            </fieldset>
             {/* Action Buttons */}
             <div className="flex flex-col gap-space-xs pt-space-xs">
               <button
@@ -485,19 +502,25 @@ export const LiveDecisionTab: React.FC<LiveDecisionTabProps> = ({
 
         {/* RIGHT COLUMN: Decision Result & Why This Decision? */}
         <div className="lg:col-span-7 flex flex-col gap-space-md">
-          {/* Main Decision Result Card (Visual Focal Point) */}
+          {!currentResult ? (
+            <section className="p-6 bg-surface-container-low border border-surface-container-high rounded-xl" aria-live="polite">
+              <h2 className="font-semibold">{evaluating ? 'Evaluating payment…' : 'Awaiting evaluation'}</h2>
+              <p className="mt-2 text-sm text-on-surface-variant">The gateway will return a recommendation and its guardrail checks. No charge or reminder is sent here.</p>
+            </section>
+          ) : <>
+          {/* Main Decision Result Card */}
           <div className="bg-surface-container-low rounded-xl p-space-md sm:p-space-lg shadow-sm border border-surface-container-high/60 flex flex-col gap-space-md">
             {/* Top Row: Request ID & Meta */}
             <div className="flex items-center justify-between flex-wrap gap-space-xs">
               <div className="flex items-center gap-space-xs font-mono-code-sm text-[11px] sm:text-[12px] text-on-surface-variant">
                 <span>REQ:</span>
                 <span className="text-secondary font-medium truncate max-w-[160px] sm:max-w-[220px]">
-                  {currentResult?.request_id || 'req_causal_8829fba1'}
+                  {currentResult.request_id}
                 </span>
               </div>
               <div className="flex items-center gap-space-xs flex-wrap">
                 <span className="px-space-xs py-0.5 rounded font-mono-code-sm text-[10px] sm:text-[11px] bg-surface-container text-on-surface-variant">
-                  Source: {currentResult?.decision_source || (isCache ? 'cache' : 'llm')}
+                  Source: {currentResult.decision_source}
                 </span>
                 <span className={`px-space-xs py-0.5 rounded font-mono-code-sm text-[10px] sm:text-[11px] font-medium ${isOverridden ? 'bg-error-container/40 text-error' : 'bg-primary/20 text-primary'}`}>
                   Guardrails: {isOverridden ? 'OVERRIDDEN' : 'PASSED'}
@@ -512,7 +535,7 @@ export const LiveDecisionTab: React.FC<LiveDecisionTabProps> = ({
                   Recommended Recovery Action
                 </span>
                 <div className={`font-display-lg text-[20px] sm:text-[26px] font-bold tracking-tight flex items-center gap-space-xs flex-wrap ${isOverridden ? 'text-error' : 'text-primary'}`}>
-                  <span>FINAL ACTION: {currentResult?.final_action || (isOverridden ? 'STOP' : 'RETRY_NUDGE')}</span>
+                  <span>FINAL ACTION: {currentResult.final_action}</span>
                   <span className="material-symbols-outlined text-[22px] sm:text-[26px]">
                     {isOverridden ? 'cancel' : 'check_circle'}
                   </span>
@@ -520,7 +543,7 @@ export const LiveDecisionTab: React.FC<LiveDecisionTabProps> = ({
               </div>
               <div className="flex sm:flex-col items-center sm:items-end justify-between sm:justify-center pt-2 sm:pt-0 pl-0 sm:pl-space-md border-t sm:border-t-0 sm:border-l border-surface-container-high">
                 <span className="font-mono-metric-lg text-[18px] sm:text-[22px] font-bold text-on-surface">
-                  {confidencePct}%
+                  {confidencePct}
                 </span>
                 <span className="font-label-caps text-[10px] text-on-surface-variant uppercase">
                   Confidence
@@ -533,19 +556,19 @@ export const LiveDecisionTab: React.FC<LiveDecisionTabProps> = ({
               <div className="bg-surface p-space-sm rounded border border-surface-container-high/40">
                 <span className="font-label-caps text-[10px] text-on-surface-variant uppercase block">Calculated Risk</span>
                 <span className={`font-mono-code-sm text-[13px] font-semibold mt-1 block uppercase ${currentResult?.risk_level === 'high' ? 'text-error' : currentResult?.risk_level === 'low' ? 'text-primary' : 'text-secondary'}`}>
-                  {currentResult?.risk_level || 'Medium'}
+                  {currentResult.risk_level || '—'}
                 </span>
               </div>
               <div className="bg-surface p-space-sm rounded border border-surface-container-high/40">
-                <span className="font-label-caps text-[10px] text-on-surface-variant uppercase block">Expected Net Value</span>
+                <span className="font-label-caps text-[10px] text-on-surface-variant uppercase block">Status supplied</span>
                 <span className="font-mono-metric-md text-[13px] text-primary font-semibold mt-1 block">
-                  {displayedNetValue}
+                  {paymentStatus}
                 </span>
               </div>
               <div className="bg-surface p-space-sm rounded border border-surface-container-high/40">
                 <span className="font-label-caps text-[10px] text-on-surface-variant uppercase block">Decision Source</span>
                 <span className="font-mono-code-sm text-[13px] text-on-surface mt-1 block capitalize">
-                  {currentResult?.decision_source || 'LLM (Governed)'}
+                  {currentResult.decision_source || '—'}
                 </span>
               </div>
             </div>
@@ -553,15 +576,15 @@ export const LiveDecisionTab: React.FC<LiveDecisionTabProps> = ({
             {/* Model Decision vs LLM Decision vs Guardrail Status */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-space-sm pt-space-xs border-t border-surface-container-high/40">
               <div className="bg-surface p-space-sm rounded border border-surface-container-high/40 flex flex-col justify-between">
-                <span className="font-label-caps text-[10px] text-on-surface-variant uppercase">Causal Model Loss</span>
+                <span className="font-label-caps text-[10px] text-on-surface-variant uppercase">Model recommendation</span>
                 <span className="font-mono-code-sm text-[13px] text-on-surface font-semibold mt-1">
-                  {currentResult?.model_decision || 'RETRY'}
+                  {currentResult.model_decision || '—'}
                 </span>
               </div>
               <div className="bg-surface p-space-sm rounded border border-surface-container-high/40 flex flex-col justify-between">
-                <span className="font-label-caps text-[10px] text-secondary uppercase">LLM Recommendation</span>
+                <span className="font-label-caps text-[10px] text-secondary uppercase">Reasoning proposal</span>
                 <span className="font-mono-code-sm text-[13px] text-secondary font-semibold mt-1">
-                  {currentResult?.llm_decision || 'RETRY_NUDGE'}
+                  {currentResult.llm_decision || '—'}
                 </span>
               </div>
               <div className="bg-surface p-space-sm rounded border border-surface-container-high/40 flex flex-col justify-between sm:col-span-2">
@@ -591,10 +614,10 @@ export const LiveDecisionTab: React.FC<LiveDecisionTabProps> = ({
               </span>
             </div>
             <p className="font-body-sm text-[12px] text-on-surface leading-relaxed mt-1">
-              {currentResult?.reasoning ||
-                `Among the permitted actions, RETRY_NUDGE yields the highest expected net value (${displayedNetValue}) balancing recovery probability against intervention cost. Customer has high historical engagement on UPI AutoPay with transient failure code, making proactive notification optimal prior to next execution.`}
+              {currentResult.reasoning || 'No explanation supplied.'}
             </p>
           </div>
+          </>}
         </div>
       </div>
     </div>

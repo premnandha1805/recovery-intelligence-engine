@@ -33,6 +33,9 @@ export interface PaymentFeatures {
   retry_count_current_cycle?: number;
   lifetime_escalations?: number;
   interventions_last_7_days?: number;
+  contact_consent?: boolean;
+  reminders_sent?: number;
+  reminder_cap?: number;
   status?: 'failed' | 'pending' | 'success' | 'recovered';
 }
 
