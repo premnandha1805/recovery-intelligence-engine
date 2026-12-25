@@ -390,3 +390,19 @@ def test_case_c_malformed_or_missing_payment_id_end_to_end(tmp_path):
     assert rec["final_action"] == "WAIT"
     assert rec["llm_proposed_decision"] == "N/A — error path"
     assert rec["guardrail_verdict"] == "N/A — error path"
+
+
+def test_estimator_excludes_blocked_retries_and_reminders():
+    state = context_node({"payment_id": "pay_000001_a1"})
+    state["payment_context"].update(status="failed", retry_count_current_cycle=3,
+                                    consecutive_failures=0)
+    state["customer_history"].update(interventions_last_7_days=0)
+    policy = make_mock_policy()
+    allowed = estimation_node(state, policy)["permitted_actions"]
+    assert "RETRY_NUDGE" not in allowed and "RETRY" not in allowed
+    state["payment_context"]["retry_count_current_cycle"] = 0
+    state["customer_history"].update(contact_consent=False, reminders_sent=0, reminder_cap=1)
+    allowed = estimation_node(state, policy)["permitted_actions"]
+    assert "RETRY" in allowed and "RETRY_NUDGE" not in allowed
+    state["payment_context"]["status"] = "pending"
+    assert estimation_node(state, policy)["permitted_actions"] == ["WAIT"]

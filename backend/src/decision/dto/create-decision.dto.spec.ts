@@ -146,6 +146,9 @@ describe('CreateDecisionDto Validation', () => {
         retry_count_current_cycle: 1,
         lifetime_escalations: 0,
         interventions_last_7_days: 1,
+        contact_consent: false,
+        reminders_sent: 1,
+        reminder_cap: 1,
       },
     });
 
@@ -265,6 +268,9 @@ describe('CreateDecisionDto Validation', () => {
     ['consecutive_failures', -5],
     ['retry_count_current_cycle', -2],
     ['lifetime_escalations', -1],
+    ['contact_consent', 'false'],
+    ['reminder_cap', -1],
+    ['reminders_sent', 0.5],
     ['interventions_last_7_days', -1],
   ])('should reject invalid optional guardrail state for "%s": %s', async (field, invalidVal) => {
     const { errors } = await transformAndValidate({

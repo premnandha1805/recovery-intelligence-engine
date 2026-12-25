@@ -100,6 +100,7 @@ ALLOWED_FEATURE_KEYS: frozenset[str] = frozenset(OBSERVABLE_FEATURES) | {
     "interventions_7d",
     "customer_id",
     "days_active",
+    "contact_consent", "reminders_sent", "reminder_cap",
 }
 
 
@@ -317,6 +318,13 @@ def validate_and_parse_features(
         "lifetime_escalations": effective_le,
         "interventions_last_7_days": effective_intv,
     }
+
+    contact = ("contact_consent", "reminders_sent", "reminder_cap")
+    if any(k in raw_features for k in contact):
+        if (type(raw_features.get("contact_consent")) is not bool or
+                any(type(raw_features.get(k)) is not int or raw_features[k] < 0 for k in contact[1:])):
+            raise HTTPException(status_code=400, detail="Provide boolean contact_consent and nonnegative integer reminders_sent and reminder_cap")
+        customer_history.update({k: raw_features[k] for k in contact})
 
     return observable_features, payment_context, customer_history
 
@@ -720,7 +728,7 @@ async def evaluate_decision(req: EvaluateRequest, request: Request, response: Re
                 consecutive_failures=pmt_ctx["consecutive_failures"],
                 retry_count=pmt_ctx["retry_count_current_cycle"],
                 interventions_7d=cust_hist["interventions_last_7_days"],
-                decision_features=obs_feat,
+                decision_features=obs_feat, safety=cust_hist,
             )
             pre_populated_state = {
                 "observable_features": obs_feat,
@@ -740,6 +748,7 @@ async def evaluate_decision(req: EvaluateRequest, request: Request, response: Re
                     consecutive_failures=current_state["consecutive_failures"],
                     retry_count=current_state["retry_count"],
                     interventions_7d=current_state["interventions_7d"],
+                    safety=current_state,
                 )
 
         # 3. Inside the lock:

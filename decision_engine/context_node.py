@@ -44,6 +44,12 @@ def _get_dataset(custom_path: pathlib.Path | str | None = None) -> pd.DataFrame:
     return df
 
 
+def _retry_count(row, attempt):
+    counts = [int(row[k]) for k in ("retry_count_current_cycle", "retry_count")
+              if k in row and pd.notna(row[k])]
+    return max(counts) if counts else max(0, attempt - 1)
+
+
 def get_payment_state(
     payment_id: str,
     dataset: pd.DataFrame | None = None,
@@ -84,12 +90,7 @@ def get_payment_state(
     else:
         consecutive_failures = 0
 
-    if "retry_count" in row and pd.notna(row["retry_count"]):
-        retry_count = int(row["retry_count"])
-    elif "retry_count_current_cycle" in row and pd.notna(row["retry_count_current_cycle"]):
-        retry_count = int(row["retry_count_current_cycle"])
-    else:
-        retry_count = max(0, attempt_number - 1)
+    retry_count = _retry_count(row, attempt_number)
 
     if "interventions_7d" in row and pd.notna(row["interventions_7d"]):
         interventions_7d = int(row["interventions_7d"])
@@ -105,6 +106,7 @@ def get_payment_state(
         "consecutive_failures": consecutive_failures,
         "retry_count": retry_count,
         "interventions_7d": interventions_7d,
+        "lifetime_escalations": int(row["lifetime_escalations"]) if pd.notna(row.get("lifetime_escalations")) else 0,
     }
 
 
@@ -161,7 +163,7 @@ def context_node(
             consecutive_failures=pmt_ctx.get("consecutive_failures", 0),
             retry_count=pmt_ctx.get("retry_count_current_cycle", pmt_ctx.get("retry_count", 0)),
             interventions_7d=cust_hist.get("interventions_last_7_days", cust_hist.get("interventions_7d", 0)),
-            decision_features=obs_feat,
+            decision_features=obs_feat, safety=cust_hist,
         )
         return {
             "payment_id": clean_pid,
@@ -239,7 +241,7 @@ def context_node(
     status = str(row["status"]).strip() if "status" in row and pd.notna(row["status"]) else "failed"
     attempt_num = int(row["attempt_number"])
     consec_fail = int(row["consecutive_failures"]) if "consecutive_failures" in row and pd.notna(row["consecutive_failures"]) else int(row.get("consecutive_failed_cycles", 0))
-    retry_cnt = int(row["retry_count"]) if "retry_count" in row and pd.notna(row["retry_count"]) else max(0, attempt_num - 1)
+    retry_cnt = _retry_count(row, attempt_num)
 
     payment_context = {
         "payment_id": clean_pid,
@@ -280,6 +282,7 @@ def context_node(
         consecutive_failures=payment_context.get("consecutive_failures", 0),
         retry_count=payment_context.get("retry_count_current_cycle", payment_context.get("retry_count", 0)),
         interventions_7d=customer_history.get("interventions_last_7_days", 0),
+        safety=customer_history,
     )
 
     return {

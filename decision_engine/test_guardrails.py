@@ -157,3 +157,20 @@ def test_retry_bearing_actions_at_boundary(action, used):
     assert result.overridden == (used == 3)
     if used == 3:
         assert "retries" in result.reason.lower()
+
+
+def test_contact_bundle_is_authoritative_and_cache_sensitive():
+    from decision_engine.audit import compute_state_fingerprint
+
+    base = dict(contact_consent=True, reminders_sent=0, reminder_cap=1, lifetime_escalations=0)
+    def fingerprint(data):
+        return compute_state_fingerprint("p", "failed", 1, 0, 0, 0, safety=data)
+    assert not apply_guardrails(Action.RETRY_NUDGE, {"status": "failed"}, base).overridden
+    for update in [dict(contact_consent=False), dict(reminder_cap=0), dict(reminders_sent=1),
+                   dict(contact_consent=None), dict(reminders_sent=-1)]:
+        history = dict(base, **update)
+        assert apply_guardrails(Action.RETRY_NUDGE, {"status": "failed"}, history).overridden
+        assert fingerprint(history) != fingerprint(base)
+    assert fingerprint(dict(base, lifetime_escalations=1)) != fingerprint(base)
+    assert apply_guardrails(Action.RETRY_NUDGE, {}, {"reminder_cap": 1}).overridden
+    assert apply_guardrails(Action.RETRY_NUDGE, {"status": "pending"}).overridden

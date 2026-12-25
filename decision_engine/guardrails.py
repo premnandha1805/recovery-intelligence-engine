@@ -100,6 +100,16 @@ def _coerce_action(action_input: Action | str) -> Action:
     raise TypeError(f"Expected Action enum or string, got {type(action_input).__name__}")
 
 
+def contact_allowed(history):
+    """Legacy inputs omit this bundle. Explicit contact limits always fail closed."""
+    missing = object()
+    keys = ("contact_consent", "reminders_sent", "reminder_cap")
+    consent, sent, cap = (_extract_field(history, [k], missing) for k in keys)
+    if all(x is missing for x in (consent, sent, cap)):
+        return True
+    return consent is True and type(sent) is int and type(cap) is int and 0 <= sent < cap
+
+
 def apply_guardrails(
     proposed_action: Action | str,
     payment_context: Any = None,
@@ -166,7 +176,7 @@ def apply_guardrails(
     retry_count = int(
         _extract_field(
             payment_context,
-            ["retry_count_current_cycle", "retries_this_cycle", "cycle_retry_count", "attempt_number"],
+            ["retry_count_current_cycle", "retries_this_cycle", "cycle_retry_count", "retry_count", "attempt_number"],
             _extract_field(
                 customer_history,
                 ["retry_count_current_cycle", "retries_this_cycle"],
@@ -192,7 +202,9 @@ def apply_guardrails(
     # -------------------------------------------------------------------------
     # RULE 1 — Invalid State Transition
     # -------------------------------------------------------------------------
-    if status in RECOVERED_STATUSES:
+    if status.lower() == "pending" and action in INTERVENTION_ACTIONS:
+        return GuardrailResult(Action.WAIT, True, "Await confirmation of pending payment.")
+    if status.upper() in RECOVERED_STATUSES:
         if action in INTERVENTION_ACTIONS:
             return GuardrailResult(
                 final_action=Action.WAIT,
@@ -260,6 +272,9 @@ def apply_guardrails(
         )
 
     # -------------------------------------------------------------------------
+    if action == Action.RETRY_NUDGE and not contact_allowed(customer_history):
+        return GuardrailResult(Action.WAIT, True, "Reminder consent or allowance missing or exhausted.")
+
     # PASS-THROUGH — No guardrail violations
     # -------------------------------------------------------------------------
     return GuardrailResult(

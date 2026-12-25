@@ -14,7 +14,8 @@ from typing import Any, Mapping
 import pandas as pd
 
 from decision_engine.state import RecoveryState
-from decision_engine.guardrails import MAX_RETRIES_PER_BILLING_CYCLE
+from decision_engine.guardrails import contact_allowed
+from policy.limits import MAX_RETRIES_PER_BILLING_CYCLE, RETRY_ACTIONS
 from models.schemas import Action
 from policy.cost_config import ACTION_COSTS
 from ml.dataset import OBSERVABLE_FEATURES
@@ -110,9 +111,13 @@ def estimation_node(
     if status in ("RECOVERED", "SUCCESS", "COMPLETED"):
         permitted = ["WAIT"]
 
-    retry_count = int(payment_context.get("retry_count_current_cycle", 0))
-    if retry_count >= MAX_RETRIES_PER_BILLING_CYCLE and "RETRY" in permitted:
-        permitted.remove("RETRY")
+    used = payment_context.get("retry_count_current_cycle", payment_context.get("retry_count", 0))
+    if int(used) >= MAX_RETRIES_PER_BILLING_CYCLE:
+        permitted = [a for a in permitted if a not in RETRY_ACTIONS]
+    if not contact_allowed(state.get("customer_history")) and "RETRY_NUDGE" in permitted:
+        permitted.remove("RETRY_NUDGE")
+    if status == "PENDING":
+        permitted = ["WAIT"]
 
     # Safe fallback guarantee
     if "WAIT" not in permitted:

@@ -1186,3 +1186,20 @@ async def test_guardrail_anti_tamper_and_cold_start_defaults(tmp_path: pathlib.P
     finally:
         await db.close()
 
+
+@pytest.mark.asyncio
+async def test_changed_contact_permission_invalidates_cache(tmp_path):
+    instance, db, _ = await init_test_app(tmp_path)
+    try:
+        async with AsyncClient(transport=ASGITransport(app=instance), base_url="http://test") as client:
+            features = dict(VALID_TEST_FEATURES, contact_consent=True, reminders_sent=0, reminder_cap=1)
+            request = dict(payment_id="pay_999998_a1", features=features)
+            first = await client.post("/evaluate", json=request)
+            assert first.status_code == 200 and first.json()["final_action"] == "RETRY_NUDGE"
+            features["contact_consent"] = False
+            second = await client.post("/evaluate", json=request)
+            assert second.status_code == 200 and second.json()["final_action"] != "RETRY_NUDGE"
+            del features["reminders_sent"]
+            assert (await client.post("/evaluate", json=request)).status_code == 400
+    finally:
+        await db.close()

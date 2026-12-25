@@ -33,13 +33,14 @@ def compute_state_fingerprint(
     retry_count: int,
     interventions_7d: int,
     decision_features: Optional[dict[str, Any]] = None,
+    safety: Optional[dict[str, Any]] = None,
 ) -> str:
     """
     Compute a deterministic SHA-256 state fingerprint across operational state
     and, when provided, decision-relevant input features.
 
     For known payments (decision_features is None):
-        Maintains exact Day 9 6-field canonical representation across:
+        Includes the six operational fields, guard version and safety overrides:
         payment_id, status, attempt_number, consecutive_failures, retry_count, interventions_7d.
     For caller-supplied features:
         Incorporates the 9 canonical decision-relevant model features (OBSERVABLE_FEATURES)
@@ -54,6 +55,13 @@ def compute_state_fingerprint(
         "retry_count": int(retry_count),
         "interventions_7d": int(interventions_7d),
     }
+
+    # Invalidate recommendations computed before the shared retry guard.
+    payload["guard_version"] = 2
+    if safety:
+        for field in ("lifetime_escalations", "contact_consent", "reminders_sent", "reminder_cap"):
+            if field in safety:
+                payload[field] = safety[field]
 
     if decision_features:
         from ml.dataset import OBSERVABLE_FEATURES

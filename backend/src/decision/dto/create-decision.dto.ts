@@ -177,6 +177,23 @@ export class PaymentFeaturesDto {
   @IsInt()
   @Min(0)
   interventions_last_7_days?: number;
+
+  @ApiPropertyOptional({ description: 'Send together with reminders_sent and reminder_cap.' })
+  @IsOptional()
+  @IsBoolean()
+  contact_consent?: boolean;
+
+  @ApiPropertyOptional({ minimum: 0 })
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  reminders_sent?: number;
+
+  @ApiPropertyOptional({ minimum: 0 })
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  reminder_cap?: number;
 }
 
 /**
