@@ -3,6 +3,7 @@ import argparse
 import csv
 import gzip
 import json
+import math
 import platform
 import subprocess
 import sys
@@ -103,15 +104,45 @@ def save(path, data):
         stream.write("\n")
 
 
-def run(config, split, out):
+def select_threshold(grid, scores):
+    """Use the same development-only rule when selecting and verifying a lock."""
+    if not grid or set(scores) != set(grid) or not all(map(math.isfinite, scores.values())):
+        raise ValueError("Expected one finite development score per threshold")
+    return max(grid, key=lambda t: (scores[t], -t))
+
+
+def verify_selection(config, development=None):
+    """Check the saved winner against scores before accessing any test customers."""
+    if development is None:
+        selection = Path(__file__).with_name("frozen.json")
+        scores_path = ROOT / "tuning.json"
+    else:
+        selection = development / "selected.json"
+        scores_path = development / "tuning.json"
+        summary = development / "safety.json"
+        if not summary.is_file() or set(json.loads(summary.read_text())) != set(dict(scenarios(config))):
+            raise ValueError("Development simulation is incomplete")
+        manifest = json.loads((development / "manifest.json").read_text())
+        if (manifest["split"] != "dev" or manifest["training"]["model_sha256"] != config["model_sha256"]
+                or dict(manifest["config"], threshold=config.get("threshold"),
+                        model_sha256=config["model_sha256"]) != config):
+            raise ValueError("Development protocol or model mismatch")
+    saved = json.loads(selection.read_text())
+    scores = {float(k): v for k, v in json.loads(scores_path.read_text()).items()}
+    if config != saved or config.get("threshold") != select_threshold(config["thresholds"], scores):
+        raise ValueError("Test protocol differs from the development selection")
+
+
+def run(config, split, out, development=None):
     training = json.loads((MODEL.parent / "training.json").read_text())
     if training["model_sha256"] != digest(MODEL):
         raise ValueError("Model changed since training")
     expected = training["config"].copy()
     if split == "test":
-        expected.update(threshold=config.get("threshold"), model_sha256=digest(MODEL))
-        if config.get("threshold") not in config["thresholds"]:
-            raise ValueError("Specify a frozen development threshold")
+        verify_selection(config, development)
+        expected.update(threshold=config["threshold"], model_sha256=training["model_sha256"])
+    elif development is not None:
+        raise ValueError("A development selection is only used with --split test")
     if config != expected:
         raise ValueError("Protocol or model mismatch")
     out.mkdir(parents=True, exist_ok=False)
@@ -122,6 +153,9 @@ def run(config, split, out):
                                                      text=True).splitlines(),
                     actions={a.value: dict(cost=ACTION_COSTS[a], retries=effects(a)[0],
                                            reminders=effects(a)[1]) for a in (*CANDIDATES, STOP)})
+    if development is not None:
+        manifest["replication"] = {"selection": digest(development / "selected.json"),
+                                   "scores": digest(development / "tuning.json")}
     save(out / "manifest.json", manifest)
     models = joblib.load(MODEL)
     cases = list(population(config, split))
@@ -139,7 +173,7 @@ def run(config, split, out):
         for t in config["thresholds"]:
             traces = simulate(cases, models, cache, "tune", config["primary"], "uncertainty", t)
             scores[t] = sum(net(trace) for trace in traces) / len(ids)
-        threshold = max(scores, key=lambda t: (scores[t], -t))
+        threshold = select_threshold(config["thresholds"], scores)
         save(out / "tuning.json", scores)
         save(out / "selected.json", dict(config, threshold=threshold, model_sha256=digest(MODEL)))
         print("Development scores", scores, "selected", threshold, flush=True)
@@ -183,5 +217,8 @@ if __name__ == "__main__":
     parser.add_argument("--config", type=Path, required=True)
     parser.add_argument("--split", choices=["dev", "test"], required=True)
     parser.add_argument("--output", type=Path)
+    parser.add_argument("--development", type=Path,
+                        help="Completed development directory for a separately labeled replication")
     args = parser.parse_args()
-    run(json.loads(args.config.read_text()), args.split, args.output or ROOT / args.split)
+    run(json.loads(args.config.read_text()), args.split, args.output or ROOT / args.split,
+        args.development)
