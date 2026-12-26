@@ -1,0 +1,11 @@
+\subsection{Reconstructing the savings}
+To reproduce the comparison, group the event rows by seed, customer, invoice, scenario and policy. Check that steps start at zero, remain contiguous and end with a single terminal event. Reconstruct the rolling intervention count from the earlier dates. A successful lookup must precede any use of a profile. A timeout exhausts the same allowance. Sum costs over the entire trajectory before pairing the two policies.
+
+\begin{samepage}
+Let $C_i^\pi$ be total action costs. On pairs with equal settlement indicators, (\ref{eq:net}) reduces to
+\begin{equation}
+ d_i=f(L_i^U-L_i^E)+(C_i^U-C_i^E).
+ \label{eq:check}
+\end{equation}
+\end{samepage}
+This identity gives an independent check on the interaction. At cap zero the total difference is $2(5{,}310-138)-15=10{,}329$ INR. At cap one it is $2(5{,}363-5{,}306)=114$ INR. Subtracting the second total from the first and dividing by 9,000 reproduces the estimate in Fig.~\ref{fig:caps}. Applying this calculation to policies that settle different invoices would require retaining the credit term in (\ref{eq:net}).

@@ -30,7 +30,7 @@ python -m research.sequential.benchmark --split dev
 python -m research.sequential.benchmark --split test
 ```
 
-The test protocol was frozen at revision e8963d0. The follow-up used new customers after observing the pilot. This was an internal lock. The paired invoice counts in Appendix A are exploratory.
+The test protocol was frozen at revision e8963d0. The follow-up used new customers after observing the pilot. This was an internal lock. The paired invoice counts in Table III and the lookup timing analysis are exploratory.
 
 ## 3. Verify the ledger and summaries
 
@@ -55,7 +55,9 @@ Run revision and compressed file timestamps can change the manifest and raw hash
 
 ## 4. Build the manuscript
 
-Install TeX Live with IEEEtran 1.8b, TikZ, booktabs, cite and hyperref. The plot is generated directly from the paired results. Table III uses discordance.csv.
+Install TeX Live with IEEEtran 1.8b, TikZ, booktabs, cite and hyperref. The seven-page draft follows the organization of [Zhao and Harinen, IEEE DSAA 2019](https://doi.org/10.1109/DSAA.2019.00057). The figures script checks Tables III through V and rebuilds the vector plots from the archived results. The six byline slots in paper/authors.tex are disabled until authorship is confirmed.
+
+To refresh the optional lookup timing summaries in paper/ from the original six compressed test ledgers, run `python paper/timing.py results/sequential/test`. This step requires hashes matching results/followup/audit.json. The checked-in summaries suffice for a normal build.
 
 ```bash
 python paper/figures.py

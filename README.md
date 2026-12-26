@@ -2,7 +2,7 @@
 
 AI-assisted, causal-uplift recovery decision engine for recurring/subscription payment failures.
 
-**[Follow-up study](research/sequential/README.md) · [Five-page manuscript](paper/recovery.pdf) · [Paired results](results/followup/intervals.csv)**
+**[Follow-up study](research/sequential/README.md) · [IEEE conference manuscript](paper/recovery.pdf) · [Paired results](results/followup/intervals.csv)**
 
 Across 9,000 simulated renewals, filtering prohibited actions before pricing a history lookup saved ₹1.148 per invoice when reminders were forbidden and ₹0.013 when one was permitted. The simple history rule had the highest observed mean under one reminder. The research models run offline.
 

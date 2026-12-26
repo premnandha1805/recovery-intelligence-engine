@@ -5,16 +5,16 @@
   text width=32mm,minimum height=8mm,inner sep=2pt},
   flowarrow/.style={->,thick,draw=black!72}]
 \node[box] (s) at (0,0) {Verify failed status\\and mandatory limits};
-\node[box] (b) at (4.15,0) {Form eligible actions\\and history belief};
-\node[box,fill=teal!8] (g) at (4.15,-1.38) {Price the read\\or reuse the cache};
-\node[box] (r) at (0,-1.38) {Read once, charge fee\\and record availability};
+\node[box] (b) at (4.15,0) {List eligible actions\\and history belief};
+\node[box,fill=teal!8] (g) at (4.15,-1.38) {Decide on a lookup\\or reuse the cache};
+\node[box] (r) at (0,-1.38) {Read once, pay fee\\and record availability};
 \node[box] (a) at (2.08,-2.8) {Choose action and\\recheck permission};
 \node[box] (l) at (2.08,-4.05) {Log execution, fees\\and settlement};
 \draw[flowarrow] (s)--(b);
 \draw[flowarrow] (b)--(g);
-\draw[flowarrow] (g)--(r);
-\draw[flowarrow] (r.south)--++(0,-.24)-|(a.north west);
-\draw[flowarrow] (g.south)--++(0,-.24)-|(a.north east);
+\draw[flowarrow] (g)--node[midway,above,font=\tiny]{Buy}(r);
+\draw[flowarrow] (r.south)--++(0,-.24)-|([xshift=4mm]a.north west);
+\draw[flowarrow] (g.south)--node[right,font=\tiny]{Skip}++(0,-.27)-|([xshift=-4mm]a.north east);
 \draw[flowarrow] (a)--(l);
 \draw[flowarrow] (l.west)--(-2.04,-4.05) |- (s.west);
 \node[anchor=west,align=left] at (-1.98,-3.23) {Failed with\\time left};
