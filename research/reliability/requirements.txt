@@ -1,0 +1,7 @@
+-r ../environment-lock.txt
+catboost==1.2.8
+lightgbm==4.6.0
+graphviz==0.21
+plotly==7.3.0
+narwhals==2.31.0
+six==1.17.0
