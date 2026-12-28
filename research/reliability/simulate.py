@@ -15,7 +15,7 @@ def population(seed, n, world):
                 settle=rng.random((len(DAYS), n)), delay=rng.random((len(DAYS), n)))
 
 
-def run(world, pop, cfg, name, prior, table, trace=None):
+def run(world, pop, cfg, name, prior, table, trace=None, *, decode_noise=None):
     x, amount, high = (pop[k] for k in ("x", "amount", "high"))
     b = prior[x].copy()
     n = len(b)
@@ -51,7 +51,8 @@ def run(world, pop, cfg, name, prior, table, trace=None):
         success = buy & ~unavailable
         stale |= success & (corrupt < cfg.flip)
         signal[success] = high[success] ^ stale[success]
-        error = cfg.flip if name == "reliable" else 0
+        decode = name == "reliable" if decode_noise is None else decode_noise
+        error = cfg.flip if decode else 0
         like_high = np.where(signal == 1, 1-error, error)
         b = np.where(success, update(b, 1-like_high, like_high), b)
         a = choose(name, b, value, allowed, signal)
