@@ -2,6 +2,14 @@
 
 AI-assisted, causal-uplift recovery decision engine for recurring/subscription payment failures.
 
+## Reliability-aware history acquisition
+
+[New IEEE paper](paper/reliability/recovery.pdf) · [Reproduce the experiment](research/reliability/README.md) · [Paired results](results/reliability/paired.csv)
+
+In the reference simulation, modeling unreliable history gained INR 7.43 per initially failed invoice against nominal pricing across 12 independent refits. The rule used fewer lookups and more reminders. It lost to never buying history in both shifted populations. This offline study covers 72,000 synthetic invoices, nine policies and 21 conditions.
+
+### Earlier four-day study
+
 **[Follow-up study](research/sequential/README.md) · [IEEE conference manuscript](paper/recovery.pdf) · [Paired results](results/followup/intervals.csv)**
 
 Across 9,000 simulated renewals, filtering prohibited actions before pricing a history lookup saved ₹1.148 per invoice when reminders were forbidden and ₹0.013 when one was permitted. The simple history rule had the highest observed mean under one reminder. The research models run offline.

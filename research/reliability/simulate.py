@@ -1,4 +1,6 @@
 """Vectorized closed-loop evaluation using identical exogenous draws in every arm."""
+from dataclasses import replace
+
 import numpy as np
 from policy.limits import INTERVENTION_WINDOW_DAYS
 from .fit import DAYS, HIGH, WORLDS, law
@@ -15,7 +17,10 @@ def population(seed, n, world):
                 settle=rng.random((len(DAYS), n)), delay=rng.random((len(DAYS), n)))
 
 
-def run(world, pop, cfg, name, prior, table, trace=None, *, decode_noise=None):
+def run(world, pop, cfg, name, prior, table, trace=None, *, decode_noise=None,
+        assumed_flip=None):
+    """The optional belief override leaves the physical observation process intact."""
+    forecast = cfg if assumed_flip is None else replace(cfg, flip=assumed_flip)
     x, amount, high = (pop[k] for k in ("x", "amount", "high"))
     b = prior[x].copy()
     n = len(b)
@@ -43,7 +48,7 @@ def run(world, pop, cfg, name, prior, table, trace=None, *, decode_noise=None):
         value = pred * amount[:, None, None] - COST
         value[:, :, 2] -= (cfg.burden*(2*contacts+1) + cfg.churn_loss*(
             churn(contacts+1)-churn(contacts)))[:, None]
-        buy = ready & ~used & wants_read(name, b, value, allowed, cfg, fee)
+        buy = ready & ~used & wants_read(name, b, value, allowed, forecast, fee)
         fees += fee*buy
         used |= buy
         unavailable = (timeout < cfg.timeout) | (absent < cfg.missing)
@@ -52,7 +57,7 @@ def run(world, pop, cfg, name, prior, table, trace=None, *, decode_noise=None):
         stale |= success & (corrupt < cfg.flip)
         signal[success] = high[success] ^ stale[success]
         decode = name == "reliable" if decode_noise is None else decode_noise
-        error = cfg.flip if decode else 0
+        error = forecast.flip if decode else 0
         like_high = np.where(signal == 1, 1-error, error)
         b = np.where(success, update(b, 1-like_high, like_high), b)
         a = choose(name, b, value, allowed, signal)

@@ -111,3 +111,16 @@ def test_replay_grid(key):
 def test_invalid_scenario(changes):
     with pytest.raises(ValueError):
         replace(Condition(), **changes)
+
+
+def test_two_action_boundary_matches_enumeration():
+    rng = np.random.default_rng(703)
+    b = rng.random(200)
+    loss, benefit = rng.uniform(.1, 200, size=(2, 200))
+    values = np.zeros((len(b), 2, 2))
+    values[:, 0, 0], values[:, 1, 0] = -loss, benefit
+    a, c = (1-b)*loss, b*benefit
+    for error in (0, .1, .33, .5):
+        exact = quote(b, values, np.ones((len(b), 2), dtype=bool), error)
+        np.testing.assert_allclose(exact, np.maximum(0, np.minimum(a, c)-error*(a+c)),
+                                   atol=1e-10)
