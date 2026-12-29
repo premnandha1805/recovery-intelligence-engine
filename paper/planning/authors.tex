@@ -1,0 +1,19 @@
+% The submission remains anonymous until the complete byline is confirmed.
+% Set \anonymousfalse to use the six slots below in the agreed author order.
+% For each slot, replace the empty braces with {Name}{Department}{Institution}{City, country}{Email}.
+\newif\ifanonymous
+\anonymoustrue
+\newcommand{\byline}[5]{\IEEEauthorblockN{\parbox[t]{.30\textwidth}{\centering #1}}\IEEEauthorblockA{\parbox[t]{.30\textwidth}{\centering\textit{#2}\\\textit{#3}\\#4\\#5}}}
+\ifanonymous
+  \author{\IEEEauthorblockN{Anonymous Authors}}
+\else
+  \author{
+    \byline{}{}{}{}{}
+    \and \byline{}{}{}{}{}
+    \and \byline{}{}{}{}{}
+    \and \byline{}{}{}{}{}
+    \and \byline{}{}{}{}{}
+    \and \byline{}{}{}{}{}
+  }
+\fi
+

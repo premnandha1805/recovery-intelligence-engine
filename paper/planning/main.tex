@@ -1,0 +1,280 @@
+\documentclass[conference,letterpaper]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage{cite,amsmath,amssymb,graphicx,booktabs}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={When Is Customer History Worth Buying? Planning for Failed Subscription Payments},pdfauthor={}}
+\title{When Is Customer History Worth Buying?\\Planning for Failed Subscription Payments}
+\input{authors}
+\makeatletter\let\tableinput\@@input\makeatother
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\A}{\mathcal A}
+\begin{document}
+\maketitle
+\begin{abstract}
+After a subscription payment fails, a merchant can pay for a record of customer behavior. We ask whether the record improves recovery after fees and contact costs, whether planning across retry dates changes its value, and when to stop buying it. We compare a one-step policy with an exact finite-horizon planner under a fitted model. All invoices are synthetic. In an initial experiment, accounting for missing and erroneous replies raised mean utility by INR 7.43 per invoice over treating the service as perfect. On fresh stationary streams the planner bought records on 32.47\% of invoices versus 53.11\% for the one-step rule, with a paired utility difference of INR 0.12 (95\% interval $[-6.03,6.27]$). In a separate balance simulator, planning improved utility by INR 149.86 over the one-step rule, yet the incremental benefit of allowing the planner to buy history remained uncertain. A forecast alarm helped under two shifts but also triggered in six of twelve stationary streams. These comparisons separate the effects of planning, information access and adaptation.
+\end{abstract}
+\begin{IEEEkeywords}
+Value of information, active feature acquisition, payment recovery, finite-horizon planning, distribution shift
+\end{IEEEkeywords}
+
+\section{Introduction}
+Consider a failed subscription renewal. A reminder might help a customer who typically responds to messages. Sending it may also use the last contact permitted for this invoice. A merchant can request a response record for a fee. The merchant pays even if the service times out. A prompt answer can still describe behavior that has changed.
+
+Suppose an accurate reply would improve the current decision by INR 10 but arrives only 70\% of the time. Paying INR 8 yields $0.7(10)-8=-1$ INR in expectation. That calculation misses two effects. The reply can also inform a later action, and a retry today can exclude a more valuable retry when funds arrive.
+
+We ask whether modeling service errors improves utility, whether planning changes the value of access to history and whether observed errors justify suspending purchases. We compare planners with and without history on identical draws, introduce a separate simulator with persistent funds and measure how often an adaptive rule stops buying even when behavior is stable.
+
+\section{Related Work}
+\subsection{Information and action costs}
+Information value depends on the available decisions and their payoffs~\cite{howard,dual,whit}. Prior work prices subsets of features~\cite{bil}, acquires features for treatment assignment~\cite{piskorz} and compares interventions at different costs~\cite{zhao}. Here the price of learning a feature is separate from the cost of acting. A record predicts response without establishing what caused past payments.
+
+\subsection{Planning and measurement}
+Belief-state planning under partial observability is established~\cite{pomdp}. Krale et al.~\cite{krale} study an act-then-measure heuristic with noiseless measurement. Li and Oliva~\cite{li} formulate active acquisition within a partially observable decision process and learn an acquisition strategy. Here a single observation can fail, can be wrong and arrives before the current action. Two hidden categories and six decision dates let us enumerate the finite decision tree without a belief grid. Matching a planner with and without the observation isolates the value of access within this model.
+
+\subsection{Recovery practice}
+Myers and Price~\cite{adyen} describe contextual bandits for scheduling retries. Singhal et al.~\cite{guard} test authorization of recovery proposals. We fix both the calendar and authorization rules within each comparison and vary information access. We report reminders separately because excess communication can have adverse effects~\cite{annoy}. These works motivate the design. We do not compare scores from different studies.
+
+\section{Payment Recovery and Customer Burden}
+\subsection{State, actions and authorization}
+Each invoice starts with a confirmed payment failure. Public state includes a risk stratum $x$, invoice amount $m$, elapsed day, current payment status, consent, prior interventions and reminder allowance. The candidate actions are wait ($W$), retry ($R$) and retry with a reminder ($M$). They cost 0, 5 and 15 Indian rupees (INR), respectively. The combined action uses one retry and one contact. Waiting allows passive settlement on a ready day.
+
+The controller can act on days 0, 1, 3, 5, 7 and 14. An active decision requires fewer than three previous retries on the invoice and fewer than two active decisions in the open interval $(t-7,t)$. For example, retries on days 0 and 1 prevent a retry on day 3. On day 7 the day-zero retry drops out of the window. A reminder requires consent and an unused allowance. Let $\A_t$ be the resulting set. Every policy executes only a permitted action.
+
+Settlement ends recovery. With settlement indicator $S$, cumulative action expense $C$, fee paid $F$ and reminder count $n$, define cash net $Y$ and adjusted utility $U$:
+\begin{equation}
+Y=mS-C-F,\qquad U=Y-\lambda n^2.
+\label{eq:utility}
+\end{equation}
+The quadratic penalty prices hypothetical burden. A further retention penalty applies only in archived stress tests.
+
+\section{Reliability-Sensitive Acquisition}
+\subsection{Evidence model}
+The hidden variable $H\in\{0,1\}$ represents a low or high historical response category. It is drawn once per customer. There is one lookup opportunity that can be exercised at any ready decision. An attempted read exhausts it. Let $u$ denote timeout probability and $r$ the probability of missing data conditional on a timely response. A usable record arrives with probability $s=(1-u)(1-r)$. Conditional on arrival, the binary signal $Z$ equals $H$ with probability $1-e$. The symmetric flip rate $e$ approximates a stale classification. We assume that availability is independent of the profile and outcome shocks.
+
+Let $b_h$ be the current probability of profile $h$. A successful read updates it in proportion to $b_h P(Z=z\mid h)$. For action $a$ let $p_{ha}$ denote fitted settlement probability given the public predictors and $h$. Following a failed action the next belief is
+\begin{equation}
+b'_h=\frac{b_h(1-p_{ha})}{\sum_j b_j(1-p_{ja})}.
+\label{eq:belief}
+\end{equation}
+A missing reply leaves the prior unchanged until outcome evidence arrives. Success terminates the process. The observed signal is used once. Later steps reuse the updated belief.
+
+\subsection{Decision criterion}
+Let $v_{ha}=mp_{ha}-c_a-\ell_a(n)$, where $\ell_a(n)$ is the marginal burden in (\ref{eq:utility}) for $M$ and zero otherwise. For any nonempty set $B$ of choices, define
+\begin{align}
+V(B)&=\max_{a\in B}\sum_h b_h v_{ha},\\
+G_e(B)&=\sum_{z=0}^1\max_{a\in B}
+  \sum_h b_h P(Z=z\mid h)v_{ha}-V(B).
+\label{eq:gain}
+\end{align}
+The joint weights in (\ref{eq:gain}) include the probability of each answer. This avoids conditioning on a zero-probability signal. The controller buys the record at fee $f_t$ if
+\begin{equation}
+s G_e(\A_t)> f_t.
+\label{eq:rule}
+\end{equation}
+No read occurs on equality. A successful answer changes the action only if it changes the maximizing choice. Action ties favor the less costly intervention.
+
+\subsection{What the rule guarantees}
+Using the same action for every answer is feasible, so $G_e(B)\geq0$. Moving the maximum inside the sum over profiles gives an upper bound of $\sum_h b_h\max_{a\in B}v_{ha}-V(B)=G_0(B)$. With $e=1/2$, the signal is independent of the profile and its gain is zero. A singleton action set has zero immediate gain at any error rate.
+
+For example, when the reminder cap binds, the record can still distinguish waiting from retrying. If all retry slots have been used, only waiting is possible.
+
+A two-action case makes the sensitivity explicit. Let $d_h$ denote the first action's advantage over the second, with $d_0<0<d_1$. Put $\alpha=-b_0d_0$ and $\beta=b_1d_1$. For $0\le e\le 1/2$, the rule that chooses the first action on a high reply gains $(1-e)\beta-e\alpha$ relative to always choosing the second. Reversing this mapping cannot beat both constant actions. Subtracting the better constant choice gives
+\begin{equation}
+ G_e=\max\{0,\min(\alpha,\beta)-e(\alpha+\beta)\}.
+\end{equation}
+Even when a label usually identifies the profile correctly, buying it can be wasteful if one action already dominates.
+
+\subsection{Finite-horizon benchmark}
+For the main condition, let $r$ encode the date, prior active dates, remaining contact allowance, consent, stratum and amount. Let $k\in\{0,1\}$ indicate whether a lookup remains. Write $\bar p_a=\sum_h b_h p_{ha}$, $b^a$ for the posterior after a failure and $r^a$ for the next public state following that failure. The value of taking an action without buying at the current date is
+\begin{align}
+Q_k(r,b) = \max_{a\in\A_t}\big\{&m\bar p_a-c_a-\ell_a(n)\nonumber\\
+ &+(1-\bar p_a)J_k(r^a,b^a)\big\}.
+\end{align}
+The continuation value is zero after the last date. With no remaining purchase, $J_0=Q_0$. If $b^z$ is the posterior following signal $z$ with conditional reply probability $q_z$, define
+\begin{align}
+R(r,b)&=-f_t+(1-s)Q_0(r,b)\nonumber\\
+ &\quad+s\sum_z q_z Q_0(r,b^z),\\
+J_1(r,b)&=\max\{Q_1(r,b),R(r,b)\}.
+\end{align}
+Skipping preserves the option to buy later. Missingness consumes it. A signal can change the current action and all later beliefs. The no-read planner starts at $J_0$.
+
+Every earlier action on a surviving invoice failed to settle it. Given the action history, the posterior is proportional to the initial mass times the product of failure likelihoods and, if present, one signal likelihood. The product is invariant to when the signal arrived. Thus a prefix of failed actions and four lookup states (unused, unavailable, low, high) suffice for each fixed public type. Backward induction enumerates legal prefixes for all 32 combinations of amount, stratum and consent. This solves the fitted model up to floating-point precision. A policy can always ignore its purchase option, so $J_1\geq J_0$ under that model. The inequality need not hold for realized returns under a different response law.
+
+\section{Experimental Design}
+\subsection{Customer populations}
+Each customer contributes one evaluated invoice. Amounts are uniformly sampled from INR 499, 999, 1,999 and 4,999. Initial reminder consent has probability 0.9. The four public strata $x=0,1,2,3$ have high-profile probabilities $0.18,0.38,0.62,0.82$, respectively. We simulate the summary of an earlier interaction directly.
+
+For reproducibility, let $d$ denote elapsed days, $i$ indicate an active action, $j$ indicate a reminder, and $h$ denote the binary profile. Define $p_0=0.08+0.055x$. We clip each resulting settlement probability to $[0.01,0.98]$.
+
+\emph{Reference.} Strata are equally probable. We set
+\begin{align}
+p={}&p_0-0.006d+i[0.12-0.035x+0.065(1-2h)]\nonumber\\
+ &+j[0.32h-0.115(1-h)].
+\end{align}
+Profiles that benefit less from a plain retry can respond strongly to a combined action.
+
+\emph{Late funds.} Stratum probabilities are $(0.5,0.3,0.15,0.05)$. We give retries a larger effect from day 5. Before clipping,
+\begin{align}
+\mathrm{logit}(p)={}&-2.8+0.45x+0.095d\nonumber\\
+ &+i[0.15+0.78\mathbf{1}_{d\geq5}]+j(0.65h-0.25).
+\end{align}
+The profile no longer predicts plain retry response within a stratum.
+
+\emph{Fatigue.} Stratum probabilities are $(0.1,0.2,0.3,0.4)$. The reminder advantage shifts toward the low profile and declines with each earlier contact. We set
+\begin{align}
+p={}&p_0-0.004d+i(0.08-0.04x+0.16h)\nonumber\\
+ &+j(0.06-0.17h-0.12n).
+\end{align}
+These are constructed alternatives, including deliberate misspecification. They do not estimate how often shifts occur.
+
+\subsection{Balance simulator}
+A separate simulator replaces the three response equations with persistent funds. We use invoice units. Opening funds are uniform on $[0.05,0.95]$. An independent credit uniform on $[0.35,1.25]$ arrives on a uniformly sampled integer day from 1 to 18. A second credit uniform on $[0,0.4]$ arrives on day 7. A reminder adds 0.65 with probability $0.08+0.36h$ before collection. Funds persist. Settlement requires at least one unit and a successful channel draw, with probability 0.88 for an active attempt and 0.12 for waiting. Stratum weights are $(0.35,0.15,0.15,0.35)$ and $P(H=1\mid x)=0.2+0.2x$. This process shares the service and action rules but uses no fitted response probabilities to generate outcomes. The parameters are hypothetical.
+
+\subsection{Training, calibration and testing}
+Each of 12 independent reference fits uses 18,000 randomized opportunities for training, 6,000 for sigmoid calibration and 6,000 for scoring. Actions and dates (days 0, 1, 2, 3, 5, 7 and 14) are uniform. A logistic model uses a joint stratum--profile--action indicator and scaled day. CatBoost~\cite{cat} (110 iterations, depth five) and LightGBM~\cite{light} (70 iterations, 12 leaves) use $x,h,d$ and action. We calibrate each model's log odds~\cite{platt} and average the three probabilities with fixed equal weights. Profile priors use stratum frequencies with one pseudocount per category.
+
+Each fit faces 2,000 fresh invoices per original population, or 72,000 total. Policies share service and daily settlement draws. Only the simulator knows the actual profile and future draws. The policy scores both hypothetical profiles.
+
+\begin{table*}[t]
+\centering
+\caption{Reference population, main condition. All means use the same 24,000 initial invoices. Utility and cash net are in INR. The final column subtracts the indicated policy from reliability-aware utility and gives the paired 95\% interval across refits.}
+\label{tab:policies}
+\small
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+Policy & Utility & Cash net & Paid (\%) & Reads & Reminders & Retries & Difference (INR)\\
+\midrule
+\tableinput policies.tex
+\bottomrule
+\end{tabular}
+\end{table*}
+\subsection{Policies and matched comparisons}
+The nominal policy prices $G_0(\A_t)$ and trusts the reply. The reliable one-step rule uses (\ref{eq:rule}) and the noisy posterior. Availability only discounts for nonresponse. Unrestricted prices all three actions but respects execution limits. Skip if barred applies nominal pricing only when a reminder is available. Never and Always use the same one-step action scores but abstain or buy immediately. Retry retries whenever allowed. Simple history reads at the first reminder opportunity, adds a permitted reminder for a high label and otherwise follows Retry.
+
+The main condition permits one reminder, sets $f_t=8$, $\lambda=5$, $u=0.30$, $r=0.10$ and $e=0.20$, and uses immediate confirmation. Thus $s=0.63$. We also vary service faults, permission, fees, dates, confirmation delays and burden in 20 sensitivity settings. The planner and monitoring studies use only the main condition. A missing or late record incurs the entire fee, and the controller observes only whether a label arrives. We share service draws across policies, so even a controller assuming perfect information faces the same actual faults.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=.98\textwidth]{effects.pdf}
+\caption{Matched utility differences and paired 95\% intervals. Positive values favor the reliability-aware rule. In (a), changing the comparator reverses the sign for two populations. In (b), isolated service faults use the same rate as in the main condition. The uninformative condition uses a flip probability of one half.}
+\label{fig:effect}
+\end{figure*}
+\subsection{Streams and monitoring}
+We freeze the priors and calibrated forecasts. For each of the 12 fits we generate four streams of eight completed batches of 2,000 new invoices each (768,000 invoices total). All streams start with two reference batches. One stays unchanged. Each other stream switches at batch 3 to a different generator: late funds, fatigue or balance. We give the controller neither the switch time nor the population label. Within a stream all policies share customer and service draws. Balance policies also share the same funding and channel draws.
+
+The adaptive policy starts with the reliability-aware one-step rule. For invoice $i$ let $\hat p_i$ be its day-zero settlement forecast after any read, conditional on its chosen action, and $y_i$ the resulting day-zero outcome. For each completed batch we compute
+\begin{equation}
+T=\sum_{x=0}^{3}
+\frac{[\sum_{i:x_i=x}(y_i-\hat p_i)]^2}
+{\max\{10^{-12},\sum_{i:x_i=x}\hat p_i(1-\hat p_i)\}}.
+\end{equation}
+If $T>13.277$, the controller switches permanently to the one-step never-read rule starting with the next batch. We chose the 99th percentile of a chi-square distribution with four degrees of freedom as a heuristic threshold. Model error and repeated testing preclude a 1\% stream-level false alarm interpretation. An alternative fallback retries whenever permitted. Both rules use only outcomes they could have observed. We evaluate counterfactual arms separately on identical draws.
+
+\subsection{Inference}
+For each refit $k$, let $D_k$ be the paired mean utility difference over all initial invoices. We use $\bar D\pm t_{0.975,11}\mathrm{sd}(D_k)/\sqrt{12}$. Each complete stream contributes one mean per fit, including detection delay. We also examine batches 3--8 separately. The original internal protocol specified reliable versus nominal in the reference population. The follow-up plan preceded the new streams but followed the original results. Neither study had external preregistration. Secondary intervals are descriptive, unadjusted for multiplicity and conditional on our simulation designs.
+
+
+\section{Results}
+\subsection{Utility and its components}
+The reliable policy gained INR 7.43 per invoice over nominal (Table~\ref{tab:policies}), winning in ten of twelve fits. Lookups fell from 94.44\% to 52.71\% while reminders rose by 0.097 per invoice. The policy gained INR 5.77 in settlement credit and saved INR 3.34 in fees. Action costs rose by INR 1.19 and modeled burden by INR 0.48. We calculate differences before rounding.
+
+
+
+\begin{table}[t]
+\centering
+\caption{Conditional forecasts on 72,000 independent reference examples. Accuracy, sensitivity and specificity are percentages at a 0.5 threshold, averaged over 12 fits.}
+\label{pred}\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Method & Accuracy & Sensitivity & Specificity & Brier\\
+\midrule
+\tableinput accuracy.tex
+\bottomrule
+\end{tabular}
+\end{table}
+\begin{table*}[t]
+\centering
+\caption{Full eight-batch streams. Paired utility differences in INR per initially failed invoice with descriptive 95\% intervals over 12 fits. Each row covers 192,000 fresh invoices. All streams begin with two reference batches. One-step denotes the reliability-aware rule.}
+\label{streams}
+\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Target & Planner minus one-step & Planner minus no-read planner & Adaptive minus one-step\\
+\midrule
+\tableinput streams.tex
+\bottomrule
+\end{tabular}
+\end{table*}
+\subsection{Population shift reverses the comparison}
+The reliable rule beats nominal in all three original populations but loses to never reading by INR 6.13 under late funds and INR 10.93 under fatigue (Fig.~\ref{fig:effect}). The profile can remain measurable while its association with settlement changes. Under isolated signal error the advantage over nominal was INR 9.77 versus only INR 0.096 under timeout alone. In an exploratory decomposition, changing purchase decisions alone gained INR 6.78. Correcting interpretation afterward added INR 0.65 $[-0.32,1.63]$.
+
+\subsection{Prediction benchmarks}
+
+Settlement occurs in 15,516 of 72,000 prediction examples. A constant forecast equal to each training sample's positive fraction always predicts failure at 0.5 (Table~\ref{pred}). The ensemble gains just 0.02 percentage points in accuracy. Its low sensitivity rules out interpreting this threshold as a reliable detector of payment. Mean Brier loss, the squared probability error, falls by 9.8\% relative to the training-rate forecast. The paired reduction is 0.01660 $[0.01602,0.01718]$, whereas the change in accuracy is 0.022 percentage points $[-0.074,0.119]$. A constant chosen from the pooled test labels would score 0.16906, a descriptive calculation unavailable at prediction time.
+
+Supplying the true profile to both predictors, the mean of $\max(p_i,1-p_i)$ under the generating law is 78.53\%. This is the optimal expected classification accuracy conditional on the simulated inputs. The realized true-law accuracy is 78.49\%. The ensemble's mean ROC area is 0.7039. Its threshold accuracy is lower than CatBoost's 78.52\%. The policy instead uses continuous forecasts and marginalizes over the unobserved profile. None of these classification statistics measures the fraction of complete invoices recovered.
+
+
+\begin{table}[t]
+\centering
+\caption{Stationary stream. Utility in INR, settlement and lookup rates in percent, reminders per invoice.}
+\label{res}\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Policy & Utility & Paid & Lookup & Reminders\\
+\midrule
+\tableinput resources.tex
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Planning and the value of access}
+On the original reference invoices, planning changed utility by INR $-0.73$ $[-18.07,16.62]$ relative to the reliable one-step policy. On fresh stationary streams the difference was INR 0.12 (Table~\ref{streams}). These estimates do not establish equivalence. Planning reduced mean lookups by 20.63 percentage points and reminders by 0.253 per invoice in the stationary stream (Table~\ref{res}). Settlement also fell by 0.35 percentage points, with interval $[-0.66,-0.04]$. The planner used 0.206 fewer retries per invoice. Its mean cash net fell by INR 1.14 $[-7.23,4.95]$. The smaller modeled contact penalty accounts for the difference between this cash estimate and the utility estimate. Neither interval establishes a gain in the stationary population.
+
+The late-funds stream illustrates why the comparator matters. The full planner gained INR 48.93 over the one-step policy. Without any access to history, planning still gained INR 47.85 $[20.53,75.17]$ over its one-step counterpart. The direct comparison between planners yielded INR $-0.19$. Under fatigue the ability to buy a record reduced realized planner utility by INR 4.78. The planner uses fitted relationships that the shifted environment violates.
+
+\subsection{Tests on the balance process}
+Restricting the comparison to the 144,000 balance invoices in batches 3--8, the planner settled 55.21\% versus 46.86\% for the reliable one-step policy. The utility gain was INR 149.86 $[91.66,208.06]$. Against the no-read planner, however, the difference was INR $-10.77$ $[-52.77,31.22]$. Both planners can reserve retries for later dates. Nothing in this comparison establishes that paying for history contributed to the gain. Our generator makes funding persistent and delays some deposits beyond the recovery horizon. These design choices favor policies that preserve future options.
+
+\subsection{Adaptation and false alarms}
+The one-warning policy gained INR 2.12 and INR 7.87 over static one-step acquisition in the late-funds and fatigue streams. Its interval included zero in the balance stream. In the late-funds and fatigue streams, suspending reads reduced purchase frequency by 47.13 and 30.06 percentage points respectively, yet raised contact by 0.033 and 0.035 reminders per invoice. The no-read fallback still sends reminders when the fitted prior favors them. Switching instead to automatic retries gained INR 40.54 under fatigue but lost INR 30.40 in the balance stream. An error alarm does not identify which replacement policy is appropriate.
+
+Six of twelve stationary streams triggered an alarm. In the 36 streams with a scheduled change, six alarms came before the change. The remaining 30 occurred after the first changed batch. The monitor can react to estimation error even with no shift. Its ability to detect smaller changes, or changes confined to later decisions, remains untested.
+
+\begin{table}[t]
+\centering
+\caption{Post-hoc check on new streams. Counts give streams with an alarm out of 12. Gains in INR compare each controller with the static reliable policy.}
+\label{warn}\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+&\multicolumn{2}{c}{Alarm count}&\multicolumn{2}{c}{Utility gain}\\
+Target & Single & Double & Single & Double\\
+\midrule
+\tableinput warnings.tex
+\bottomrule
+\end{tabular}
+\end{table}
+After observing false alarms, we required two consecutive threshold exceedances and compared both rules on 768,000 additional invoices with different seeds and the same fits. Table~\ref{warn} shows fewer stationary alarms but smaller gains in late funds and fatigue. The double-warning rule triggered before the change in one of the 36 shifted streams. This sensitivity check shares the original models and assumed shift sizes. It does not calibrate an operational alarm.
+
+\section{Reproducibility and Limitations}
+The training seed for replicate $k=0,\ldots,11$ is $71000+10k$. Offsets 1 and 2 generate calibration and prediction samples. Offsets 3 through 5 generate the three invoice populations. We archive conditional prediction tables and priors for each refit. They permit decision replay without loading serialized estimators.
+The seed for each stream batch is $810000+1000k+100w+j$ for target $w=0,1,2,3$ in Table~\ref{streams} order and batch $j=1,\ldots,8$. The sensitivity analysis replaces 810000 with 910000.
+
+We replayed all 15,552,000 trajectories of the original nine-policy grid and reconciled settlement, limits and costs. The follow-up evaluator reproduced the original per-invoice results for four common policies in the main condition. An independent two-date recursion checked the planner for all 32 public types with and without a read. These tests address internal consistency. The balance simulator uses a different mechanism designed in the same project. It provides no independent merchant observations.
+
+The service has symmetric errors independent of the customer. The controller knows their rate. Real missingness could depend on payment difficulty, and service quality may itself change. Under the main one-reminder cap, the fatigue comparison reflects a changed response to the first reminder. It cannot isolate cumulative fatigue. Shift scenarios change both customer mix and response. The contact penalty is hypothetical, and neither cancellations nor complaints were measured.
+
+An alarm measures forecast error. It cannot directly identify the incremental payoff from a record. A service outage, changes in a rare subgroup or a shift in outcomes after day zero might warrant a different control. Our fallback never restarts, and we evaluate only eight batches. A longer study should compare reversible suspension with a randomized monitoring sample, including its information cost. The planner assumes a known calendar with immediate confirmation. A larger state space with several invoices per customer or repeated measurements would require revisiting exact enumeration.
+
+A field study would need authorized access, customer-level randomization, a no-read arm and predefined measures of settlement, complaints and withdrawal.
+\section{Conclusion}
+In these simulations, planning and purchasing history had distinct effects. On stationary streams the planner bought fewer records and sent fewer reminders, with uncertain change in utility. With persistent funding dynamics, planning helped even without a record. A monitor reduced losses in some shifted settings and triggered on unchanged streams. Evaluation should therefore include a planner without lookup access and measure the cost of false alarms.
+
+\section*{Acknowledgment}
+OpenAI ChatGPT (Codex) assisted with design, wrote and ran the simulation and verification code, generated results, figures and tables, and drafted the manuscript and references, including this extension. All data are synthetic.
+\input{references}
+\end{document}
+

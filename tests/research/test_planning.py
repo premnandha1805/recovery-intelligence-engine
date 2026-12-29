@@ -106,3 +106,15 @@ def test_persistent_transfer_and_no_settlement_before_funding():
     again, _ = balance.settle(pop, 1, np.zeros(3), topped)
     np.testing.assert_array_equal(success, again)
 
+
+def test_consecutive_warnings_reset_after_quiet_batch():
+    monitor = Monitor(required=2)
+    x = np.repeat(np.arange(4), 100)
+    p = np.full(len(x), .5)
+    for batch in range(1, 5):
+        assert monitor.select("never") == "reliable"
+        y = np.arange(len(x)) % 2 if batch == 2 else np.ones(len(x))
+        monitor.observe(batch, x, p, y)
+    assert monitor.alarm == 4
+    assert monitor.select("never") == "never"
+

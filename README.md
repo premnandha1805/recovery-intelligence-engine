@@ -2,9 +2,15 @@
 
 AI-assisted, causal-uplift recovery decision engine for recurring/subscription payment failures.
 
-## Reliability-aware history acquisition
+## When Is Customer History Worth Buying?
 
-[New IEEE paper](paper/reliability/recovery.pdf) · [Reproduce the experiment](research/reliability/README.md) · [Paired results](results/reliability/paired.csv)
+[Updated six-page paper](paper/planning/main.pdf) · [Source](paper/planning/main.tex) · [Reproduction guide](research/planning/README.md) · [Paired comparisons](results/planning/paired.csv)
+
+The follow-up separates the effect of planning from the value of buying history. On fresh stationary streams, planning reduced paid lookups from 53.11% to 32.47% and reduced reminders. Its estimated utility difference versus the one-step policy was INR 0.12 per invoice (95% interval −6.03 to 6.27). A separate balance simulator favored planning even without a lookup. All events are synthetic. The research code runs offline and leaves application behavior unchanged.
+
+## Earlier reliability-aware history study
+
+[Original manuscript](paper/reliability/recovery.pdf) · [Reproduce the experiment](research/reliability/README.md) · [Paired results](results/reliability/paired.csv)
 
 In the reference simulation, modeling unreliable history gained INR 7.43 per initially failed invoice against nominal pricing across 12 independent refits. The rule used fewer lookups and more reminders. It lost to never buying history in both shifted populations. This offline study covers 72,000 synthetic invoices, nine policies and 21 conditions.
 
